@@ -82,6 +82,34 @@ The layout meets the Stage 4 targets ($B_\mathrm{far}\approx B_1/e=0.37\,B_1$, l
 0.5–2 rad) at 200–500 s. At 100 s T5 is somewhat beyond them (0.11 $B_1$, 2.15 rad),
 with T4 close to the targets. The pilots decide; these are predictions, not results.
 
+**Position uncertainty: ±1.3 mm, half the hole diameter.**
+
+*The datasheet (rod thermistors):*
+- epoxy-encapsulated NTC bead, ø2.41 mm max, 6.5 mm max long;
+- PTFE-insulated AWG 30 leads, about 60 mg;
+- dissipation factor about 1.5 mW/K and cooling time constant about 15 s, both in still
+  air; heat capacity about 22.5 mJ/K.
+
+*The holes:* 2.50–2.55 mm (calipers, Module 7 `module_07_rod_instrument.md` §1).
+
+*Why ±1.3 mm and not less:*
+- The bead nearly fills its hole, so it can only shift sideways by
+  (2.55 − 2.41)/2 ≈ 0.07 mm. Where the bead sits is therefore not the issue.
+- The issue is that the sensing element can be anywhere inside the 2.4 mm epoxy bead,
+  and the bead averages temperature over its whole width. So the effective sensing point
+  is known only to within the hole: ±1.27 mm, rounded to ±1.3 mm.
+- This applies to every sensor, T1 included, so it also enters $\sigma_L$ (section 9).
+- It is common to all periods (the sensors never moved). Part II should propagate it as
+  one shared draw.
+
+*Two other datasheet consequences, both negligible:*
+- **Self-heating.** The 100 kΩ divider on 5 V delivers at most $V^2/4R_s$ = 62 µW to a
+  thermistor. That is ≤ 0.04 K in still air and less in the rod.
+- **Sensor lag.** The 15 s time constant is for still air; seated in the rod with
+  grease and tape it is shorter. An identical lag at every sensor cancels in $q$ and
+  $q'$ (differences along the rod). Only differences between sensors' lags would bias
+  them. The fitted phases leave no such sign: residuals ≤ 8 mrad, section 10.
+
 The Module 7 full-length map (0, 5.0, 10.2, 15.3, 20.4 cm) applies only to the Module 7
 data and is kept there. If the pilots move a sensor, add a new table with the date and
 the first file it applies to.
@@ -130,6 +158,33 @@ principal result, and record any departure from the procedure.
 | S18.8 | Boundary-response comparison | `data/module_08/analysis/control_s18_3_7.csv`; `docs/figures/module_08/control_s18_3_7_comparison.png` and per-run figures | Acceptance criteria for the requested 40 ± 16 °C: \|mean error\| ≤ 0.2 °C, amplitude ratio ≥ 0.90, lag ≤ 20°, no sustained PWM saturation. Raw PWM (S18.3–S18.4) has no temperature target: zero-centered PWM is distorted and raises the mean by 3.7–3.9 °C because heating is stronger than cooling; positive-only PWM is nearly sinusoidal (residual 0.06 °C) but its mean is set by the calibration. Feedforward at 100 s: error −2.9 °C, ratio 0.20, lag 77° (fails: open loop, rod lowers $\chi_h$, one-lump attenuation and lag). P ($K_p$ 6): error −5.0 °C (proportional droop), ratio 0.48, lag 47° (fails). PI ($K_p$ 6, $K_i$ 0.04): error −0.01 °C but ratio 0.50–0.70, lag 29–52° (fails: loop gain too low). PI ($K_p$ 30, $K_i$ 0.3): ratio 0.937/0.953/0.964, lag 15.4/9.2/6.9°, error ≤ 0.08 °C at 100/200/300 s (passes all criteria at every period). The one-lump model ($\chi$ 0.41 °C/PWM, $\tau$ 60 s) predicted every case within a few per cent, so the improvement comes from loop gain: integral action removes the mean error, higher $K_p$ and $K_i$ raise the amplitude ratio and cut the lag, and the cooling PWM limit bounds how far this can go at 100 s | Within the tested settings the full target was reached; amplitude ratio stays below 1 and lag above 0, as the model predicts for finite gain |
 | S18.9 | 100 s pilot: settling, fits, layout | `schedules/s18_9_10_pilots.csv`, run `angstrom_20261117-132324` (step 22); `data/module_08/intervals_production.csv` row `p100`; `analysis/angstrom_production.csv`, `angstrom_production_sensors.csv`; figures `angstrom_p100_fits.png`, `angstrom_p100_settling.png`, `angstrom_p100_profile_theory.png` | PI $K_p$ 30, $K_i$ 0.3, 40 ± 16 °C. Settling criterion: successive one-cycle windows of T1–T5 agree with each other and with the last window in mean, amplitude, and phase within max(3σ, 0.05 °C / 0.05 °C / 0.03 rad), σ = larger of the fit uncertainty and the measured cycle-to-cycle scatter (amplitudes scatter 1–1.5 % per cycle at 100 s, random, from room air). Settled 3500 s after the start (rod warming); 13 cycles fitted. All five sensors measurable: B = 4.58, 2.74, 1.61, 0.94, 0.54 °C; $B_5/B_1$ = 0.12, T1→T5 lag 2.02 rad; residual amplitude ≤ 0.18 °C. q = 20.93 ± 0.38 m⁻¹, q′ = 19.88 ± 0.36 m⁻¹ (χ²/dof 0.07, 0.04); finite-tip correction ≤ 0.1 %. κ = (7.55 ± 0.19) × 10⁻⁵ m²/s, ν = (3.2 ± 1.6) × 10⁻³ s⁻¹ | The schedule's first settling test used only the fit uncertainty, did not pass within 4800 s, and ended the segment NOT SETTLED; the criterion now includes the measured scatter (commit after b41eb33) and the step was re-analysed from the raw file. Layout kept: $B_5/B_1$ below the 1/e target but 0.54 °C is far above the noise |
 | S18.10 | 200 s pilot | same run (step 23); row `p200`; figures `angstrom_p200_*.png` | Settled 2800 s after the period change; 5 cycles. B = 6.22, 4.27, 2.94, 2.01, 1.35 °C; $B_5/B_1$ = 0.22, T1→T5 lag 1.41 rad. q = 14.86 ± 0.25, q′ = 13.87 ± 0.23 m⁻¹; T5 finite-tip phase correction 0.007 rad exceeds its uncertainty, so the finite-rod fit is used: κ = (7.58 ± 0.18) × 10⁻⁵ m²/s, ν = (2.0 ± 0.7) × 10⁻³ s⁻¹. κ agrees with 100 s (χ² 0.02, p = 0.89). Production plan: same layout and settings; 100 and 200 s qualified by the pilots; `schedules/production.csv` runs 300, 400, 500 s after a 10 min room baseline, ≥ 6 settled cycles each, 1 record per s, TEC and T1 limits as in section 3 | — |
+
+### GUI views reconstructed from the saved records
+
+No screenshots were saved during the runs. `python tools/gui_replay_screens.py
+docs/figures/module_08/evidence_replay` rebuilds the GUI view from the raw files:
+- it opens the real GUI off screen with a dummy serial link;
+- it feeds it each file's DATA records plus the Arduino EVENT and CONFIG lines from the
+  matching `_meta.txt`, in time order, through the GUI's own `on_line()`;
+- it sets the settings fields from the logged SET, START and CONFIG events;
+- it grabs the window at the times below.
+
+Every image has a red banner: "REPLAY of <file>, records up to t = …, reconstructed
+2026-11-18 from the saved file, not a live screenshot". **They are reconstructions, not
+live captures.** The data and events they show are exactly those in the raw files.
+
+| Image (`docs/figures/module_08/evidence_replay/`) | Step | File, Arduino time |
+| --- | --- | --- |
+| `s18_1_tec_limit_safety.png` | S18.1: TEC limit lowered to 23.67 °C, SAFETY at 23.89 °C | `angstrom_20261116-211726`, 140.9 s |
+| `s18_1_t1_limit_safety.png` | S18.1: T1 limit lowered to 24.37 °C, SAFETY at 24.42 °C | same, 188.3 s |
+| `s18_2_gui_check.png` | S18.2: six channels live with the TEC off, 1226 records, 0 rejected | `angstrom_20261116-204536`, end |
+| `s18_3_raw_pwm_300_200_100.png` | S18.3 at 300, 200, 100 s | `angstrom_20261116-211726`, 4808 s |
+| `s18_4_positive_only.png` | S18.4 | same, 6911 s |
+| `s18_6_feedforward.png` | S18.6 | `angstrom_20261117-083725`, 1610 s |
+| `s18_7_p_and_pi.png` | S18.7: P, then PI at 100/200/300 s | same, 7429 s |
+| `s18_7_tuning.png` | S18.7 tuning and selected gains | `angstrom_20261117-114802`, end |
+| `s18_9_pilot100.png`, `s18_10_pilot200.png` | S18.9, S18.10 | `angstrom_20261117-132324`, 5113 s, 8915 s |
+| `stage5_p300.png`, `stage5_p400.png`, `stage5_p500.png`, `stage5_cooldown.png` | Stage 5 production, then the post-run cool-down | `angstrom_20261117-161210`, 3913, 7524, 12536 s, end |
 
 ## 5. Predictions before S18 (P3)
 
@@ -183,39 +238,14 @@ $\bar\theta(0)=T_a-T_\infty$, $\bar\theta'(L)=0$. The general solution
 $A\cosh[m(L-x)]+B\sinh[m(L-x)]$ has slope $-m\{A\sinh[m(L-x)]+B\cosh[m(L-x)]\}$, which is
 $-mB$ at $x=L$, so $B=0$; then $A\cosh(mL)=T_a-T_\infty$.
 
-**Oscillation.** \(\tilde\theta=F(x)e^{i\omega t}\) gives
+**Oscillation.** $\tilde\theta=F(x)e^{i\omega t}$ gives $i\omega F=\kappa F''-\nu F$, so
+$F''=s^2F$ with $s^2=(\nu+i\omega)/\kappa$. Writing $s=q+iq'$ gives
+$q^2-q'^2=\nu/\kappa$ and $2qq'=\omega/\kappa$. The same steps with $F(0)=T_b$ and
+$F'(L)=0$ give $F=T_b\cosh[s(L-x)]/\cosh(sL)$. Hence
 
-$$
-i\omega F=\kappa F''-\nu F,
-$$
+$$T(x,t)=T_\infty+(T_a-T_\infty)\frac{\cosh[m(L-x)]}{\cosh(mL)}
++\mathrm{Re}\left\{T_b\frac{\cosh[s(L-x)]}{\cosh(sL)}e^{i\omega t}\right\}.$$
 
-so \(F''=s^2F\) with \(s^2=(\nu+i\omega)/\kappa\). Writing \(s=q+iq'\) gives
-
-$$
-q^2-q'^2=\frac{\nu}{\kappa}
-\quad\text{and}\quad
-2qq'=\frac{\omega}{\kappa}.
-$$
-
-The same steps with \(F(0)=T_b\) and \(F'(L)=0\) give
-
-$$
-F=T_b\frac{\cosh[s(L-x)]}{\cosh(sL)}.
-$$
-
-Hence
-
-$$
-T(x,t)
-=
-T_\infty
-+
-(T_a-T_\infty)\frac{\cosh[m(L-x)]}{\cosh(mL)}
-+
-\mathrm{Re}\left\{
-T_b\frac{\cosh[s(L-x)]}{\cosh(sL)}e^{i\omega t}
-\right\}.
-$$
 **Check 1 ($x=0$).** Both ratios equal $\cosh(mL)/\cosh(mL)=1$ and
 $\cosh(sL)/\cosh(sL)=1$. So $T(0,t)=T_\infty+(T_a-T_\infty)+\mathrm{Re}\{T_be^{i\omega t}\}
 =T_a+T_b\cos\omega t$. ✓
@@ -564,9 +594,10 @@ also run in its one-lump mode (`tools/course_simulator_lumped.js`). So every sim
 the course asks for has been done in the course's own simulator, and our Python model is
 the additional, calibrated comparison.
 
-**Screenshots in the course simulator's own format** (`docs/figures/module_08/course_ui/`,
-made by `node tools/course_simulator_screens.js docs/figures/module_08/course_ui
-data/module_08/course_simulator/ui_csv`). Each case is set up through the page's
+**Screenshots in the course simulator's own format.** These are made on demand by
+`node tools/course_simulator_screens.js <figure folder> data/module_08/course_simulator/ui_csv`.
+The screenshots themselves are not kept in the repository (folder removed on 18 Nov);
+rerun the command to recreate them. Each case is set up through the page's
 controls, Apply / Reset is pressed, and the page's model is run to the time shown. Each
 case also has the page's own **Save CSV** export in `data/module_08/course_simulator/ui_csv/`.
 
@@ -598,7 +629,8 @@ It does not port the frost layer, which on the page changes only the drawing.
 `python python/analysis/course_simulator_replica.py` runs every case above in about
 1.5 min, with no browser. It writes the records and page-format CSVs to
 `data/module_08/course_simulator_replica/` and the page-style figures to
-`docs/figures/module_08/course_replica/`, then reruns the comparison tables with the tag
+`docs/figures/module_08/course_replica/` (not kept in the repository; recreated by the command),
+then reruns the comparison tables with the tag
 `replica`.
 
 **Check against the browser runs** (`course_simulator_replica/replica_check.txt`):
@@ -895,3 +927,85 @@ is not needed for the results.
 7.528 × 10⁻⁵ m²/s (−0.5 %), $\nu$ to 2.01 × 10⁻³ s⁻¹ (+5 %), and $m$ by +0.03–0.05 m⁻¹.
 All of these are well inside the uncertainties. T2 is therefore kept, and the T2
 error is listed as a systematic for Part II.
+
+### 10.1 Spatial fits at all periods (figure group 3)
+
+`docs/figures/module_08/angstrom_production_spatial.png` (written by
+`module_08_angstrom_fit.py`) shows, for all five periods:
+- $\ln B$ against $x$;
+- the unwrapped lag behind T1;
+- the mean excess with the finite profile;
+- each with the model used and the residuals underneath.
+
+Horizontal bars are ±1.3 mm.
+
+**Residuals at T1, T3–T5.** They stay within ±1 % in $\ln B$, ±8 mrad in phase, and
+±0.07 K in the mean.
+
+**T2 stands out.** It is the only sensor with a systematic residual at every period:
+−1.2 % in $\ln B$ and −0.1 K in the mean, while its phase is normal. The 300 s
+time-domain residual (10.2) shows its error grows with temperature, about −0.3 °C at
+the peaks and near 0 at the troughs. That is a gain, as found in the T2 diagnosis above.
+
+### 10.2 Matched run at 300 s: theory traces and comparison (Stage 6 items 3–4)
+
+`docs/figures/module_08/angstrom_production_p300_theory_matched.png`;
+`analysis/angstrom_production_p300_theory.csv`.
+
+**The theory.** Theoretical $T(x,t)$ at T1–T5 uses:
+- the **reference pair** of all five periods, $\kappa$ = 7.566 × 10⁻⁵ m²/s and
+  $\nu$ = 1.912 × 10⁻³ s⁻¹;
+- $\ell_\mathrm{mean}=1/m$ from the five mean profiles, $m$ = 4.950 ± 0.031 m⁻¹;
+- the measured T1 as the boundary ($a_0$, $B_0$, $\phi_0$);
+- the finite insulated-tip mean and oscillation, because at 300 s the finite-tip check
+  exceeds the uncertainty from T3 on.
+
+Panel 1 is theory only. Panel 2 overlays the measurement, aligned by the fitted T1 phase.
+Panel 3 shows the residuals.
+
+| Sensor | $x$ (cm) | Mean theory / meas (°C) | Amplitude theory / meas (°C) | Lag behind T1 theory / meas (rad) | Time lag (s) | RMS residual (°C) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| T1 | 0.0 | 35.81 / 35.81 | 7.259 / 7.259 | 0 / 0 | 0 | 0.053 |
+| T2 | 2.4 | 34.45 / 34.30 | 5.404 / 5.294 | 0.268 / 0.270 | 12.8 | 0.188 |
+| T3 | 5.0 | 33.32 / 33.29 | 3.921 / 3.883 | 0.558 / 0.563 | 26.6 | 0.054 |
+| T4 | 7.6 | 32.40 / 32.36 | 2.835 / 2.823 | 0.847 / 0.853 | 40.4 | 0.062 |
+| T5 | 10.2 | 31.52 / 31.50 | 2.037 / 2.026 | 1.137 / 1.144 | 54.3 | 0.046 |
+
+**What the three lengths do at 300 s** (the characteristic-length plot gives
+$\ell_\mathrm{mean}$ 20.2, $\ell_\mathrm{amp}$ 8.1, $\ell_\mathrm{phase}$ 8.9 cm):
+
+*From T1 to T5 (10.2 cm):*
+- **Mean excess.** Falls from 12.9 K to 8.6 K, to 67 %. That is gentler than
+  $e^{-10.2/20.2}$ = 60 %, because the insulated tip holds the far end up (finite
+  $\cosh$ form, $mL$ = 1.33).
+- **Oscillation amplitude.** Falls to 28 %, close to $e^{-10.2/8.1}$ = 28 %.
+- **Phase.** Lags by 1.14 rad = 54 s. One radian is reached at
+  $x\approx\ell_\mathrm{phase}$ = 8.9 cm, between T4 and T5, so it is resolved inside the
+  measurable region.
+
+*Why the lengths behave differently with period:*
+- **$\ell_\mathrm{mean}=\sqrt{\kappa/\nu}$** contains no frequency. The steady mean is
+  a balance of conduction and side loss only.
+- **$\ell_\mathrm{amp}$ and $\ell_\mathrm{phase}$** shrink at shorter period: the
+  oscillation has less time per cycle to diffuse ($q,q'\approx\sqrt{\omega/2\kappa}$ for
+  $\omega\gg\nu$). They separate as $\Omega=\omega/\nu$ falls: $q>q'$, with
+  $q^2-q'^2=\nu/\kappa$.
+
+**Agreement and discrepancy.** Every point below is a prediction, not a fit to these
+data.
+- **Agreement.** With nothing fitted to this interval apart from the T1 boundary (the
+  reference pair includes p300 as one of five), T3–T5 agree within 1 % in amplitude,
+  0.007 rad in lag, and 0.04 °C in mean. Their residual RMS is ≤ 0.06 °C, mostly slow
+  room-air wander common to all sensors.
+- **Meaningful discrepancy: T2.** It reads 2.0 % low in amplitude and 0.15 °C low in
+  mean, with a normal phase and a residual that grows with temperature. That is a sensor
+  gain error (see the T2 diagnosis), not a failure of the rod model.
+
+### 10.3 The four A5 figure groups
+
+| Group (A5 question) | Figures | Run and interval |
+| --- | --- | --- |
+| 1. Boundary control (Q1) | `control_s18_3_7_comparison.png`, `control_s18_7_pi{100_t2,200_sel,300_sel}.png`, `sim_control_p_pi100.png`, `course_sim_s19_p_pi100.png` | `intervals_control.csv` rows; course and our simulations (8.3, 8.5) |
+| 2. Characteristic lengths (Q2) | `angstrom_production_lengths.png` (+ `angstrom_production_p300_theory_matched.png`, panel 1) | five production intervals, `intervals_production.csv` |
+| 3. Spatial fits (Q3) | `angstrom_production_spatial.png`, `angstrom_production_frequency.png` | same |
+| 4. Integrated comparison (Q4) | `angstrom_production_p300_theory_matched.png`, `sim_rod_p300_independent.png`, `course_sim_p300_comparison.png` | p300: `angstrom_20261117-161210`, step 23, 2108–3907 s |

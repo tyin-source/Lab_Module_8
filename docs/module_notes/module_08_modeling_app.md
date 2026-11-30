@@ -17,6 +17,11 @@ The app is `python/analysis/module_08_angstrom_fit.py` with `python/analysis/ang
 The numerical model is `python/analysis/module_08_simulation.py`. It reads the Angstrom
 results, so run it after the fit.
 
+Figures written by the fit: `angstrom_<label>_fits.png`, `_settling.png`,
+`_profile_theory.png` per interval; `angstrom_production_frequency.png`,
+`_lengths.png`, `_spatial.png` (all periods), and `_p300_theory_matched.png` (Stage 6
+theory traces of the matched run from the reference $\kappa$, $\nu$; `--matched LABEL`).
+
 ## Input format
 
 Raw CSV from `python/module_08_angstrom_gui.py` (18 columns; see

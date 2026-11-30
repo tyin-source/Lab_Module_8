@@ -780,7 +780,8 @@ def cmd_control(args):
               f"{r['rms_tracking_C']:.2f} | {100 * r['saturated_fraction']:.0f} % | {r['T1_amp_C']:.2f} |")
     print(f"table: {write_rows(ANALYSIS / 'sim_control.csv', out)}")
 
-    fig, axes = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
+    # compact size so the panel stays readable when placed at half page width in A5 Fig. 1
+    fig, axes = plt.subplots(2, 1, figsize=(5.6, 4.0), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
     colors = [al.SENSOR_COLORS["T2_C"], al.SENSOR_COLORS["T1_C"], al.SENSOR_COLORS["T3_C"]]
     first = True
     for (name, *_), col in zip(cases[:3], colors):
@@ -791,15 +792,17 @@ def cmd_control(args):
             first = False
         axes[0].plot(t, rec["TEC_C"][sl], color=col, label=name)
         axes[1].plot(t, rec["signed_pwm"][sl], color=col)
-    axes[0].set_ylabel("TEC temperature (C)")
-    axes[1].set_ylabel("signed PWM")
-    axes[1].set_xlabel("time in the settled window (s)")
-    axes[0].set_ylim(top=63)
-    axes[0].legend(fontsize=7, frameon=False, ncol=4, loc="upper center")
-    axes[0].set_title("Focused 100 s simulation: P (Kp 6) vs PI (Kp 6, Ki 0.04) and the adjusted "
-                      "PI (Kp 30, Ki 0.3)", fontsize=9)
+    axes[0].set_ylabel("TEC temperature (C)", fontsize=9)
+    axes[1].set_ylabel("signed PWM", fontsize=9)
+    axes[1].set_xlabel("time in the settled window (s)", fontsize=9)
+    axes[0].set_ylim(top=68)
+    axes[0].legend(fontsize=7, frameon=False, ncol=2, loc="upper center")
+    axes[0].set_title("Our TEC-rod model, 100 s: P (Kp 6), PI (Kp 6, Ki 0.04),\n"
+                      "adjusted PI (Kp 30, Ki 0.3)", fontsize=9)
     for ax in axes:
         al.style_axes(ax)
+        ax.tick_params(labelsize=8)
+    fig.tight_layout()
     print(f"figure: {save(fig, 'sim_control_p_pi100.png')}")
 
 
@@ -876,33 +879,33 @@ def cmd_rod(args):
     t0m = t_meas[0]
     t_sim = rec["time_s"][sl] - (-S.phase) / w
     shift_sim = math.floor((t_sim[0] - t0m) / P) * P
-    fig, axes = plt.subplots(3, 1, figsize=(11, 10), sharex=True,
-                             gridspec_kw={"height_ratios": [1, 1.6, 1]})
+    # compact size: readable as one of three side-by-side panels in A5 Fig. 4
+    fig, axes = plt.subplots(3, 1, figsize=(4.2, 5.6), sharex=True,
+                             gridspec_kw={"height_ratios": [1, 1.4, 1]})
+    cT1, cT3, cT5 = (al.SENSOR_COLORS[c] for c in ("T1_C", "T3_C", "T5_C"))
     ax = axes[0]
-    ax.plot(t_meas - t0m, dd["setpoint_C"][sel], color=al.REFERENCE_COLOR, lw=1, label="setpoint")
-    ax.plot(t_meas - t0m, dd["TEC_C"][sel], color=al.INK, lw=1.5, label="TEC measured")
-    ax.plot(t_sim - shift_sim - t0m, rec["TEC_C"][sl], color=al.INK, lw=1, ls="--", label="TEC simulated")
-    ax.plot(t_meas - t0m, dd["T1_C"][sel], color=al.SENSOR_COLORS["T1_C"], lw=1.5, label="T1 measured")
-    ax.plot(t_sim - shift_sim - t0m, rec["T1_C"][sl], color=al.SENSOR_COLORS["T1_C"], lw=1, ls="--",
-            label="T1 simulated")
-    ax.set_ylabel("T (C)")
-    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1))
-    ax.set_title(f"{args.label}: boundary. Simulated rod base vs measured T1 first "
-                 f"(both aligned on the requested setpoint phase); {source}", fontsize=8)
+    ax.plot(t_meas - t0m, dd["setpoint_C"][sel], color=al.REFERENCE_COLOR, lw=0.9)
+    ax.plot(t_meas - t0m, dd["TEC_C"][sel], color=al.INK, lw=1.3)
+    ax.plot(t_sim - shift_sim - t0m, rec["TEC_C"][sl], color=al.INK, lw=0.9, ls="--")
+    ax.plot(t_meas - t0m, dd["T1_C"][sel], color=cT1, lw=1.3)
+    ax.plot(t_sim - shift_sim - t0m, rec["T1_C"][sl], color=cT1, lw=0.9, ls="--")
+    ax.set_ylabel("T (C)", fontsize=8)
+    al.key_legend(ax, [("setpoint", al.REFERENCE_COLOR, "-"), ("TEC", al.INK, "-"), ("T1", cT1, "-"),
+                       ("measured", al.MUTED, "-"), ("model", al.MUTED, "--")], ncol=3)
     ax = axes[1]
     for c in ["T1_C", "T3_C", "T5_C"]:
         col = al.SENSOR_COLORS[c]
-        ax.plot(t_meas - t0m, dd[c][sel], color=col, lw=1.6, label=f"{SENSOR_LABELS[c]} measured")
-        ax.plot(t_sim - shift_sim - t0m, rec[c][sl], color=col, lw=1, ls="--",
-                label=f"{SENSOR_LABELS[c]} numerical model")
+        ax.plot(t_meas - t0m, dd[c][sel], color=col, lw=1.4)
+        ax.plot(t_sim - shift_sim - t0m, rec[c][sl], color=col, lw=0.9, ls="--")
         if t_inf is not None and c != "T1_C":
             x = pos[c] / 100
             base = meas["T1_C"]
             pred = al.predict_rod(x, t[sel] - dt / 2, t_inf[c][0], base, kappa, nu, w)
-            ax.plot(t_meas - t0m, pred, color=col, lw=1, ls=":",
-                    label=f"{SENSOR_LABELS[c]} analytical (measured T1, m = sqrt(nu/kappa))")
-    ax.set_ylabel("T (C)")
-    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1))
+            ax.plot(t_meas - t0m, pred, color=col, lw=0.9, ls=":")
+    ax.set_ylabel("T (C)", fontsize=8)
+    al.key_legend(ax, [("T1", cT1, "-"), ("T3", cT3, "-"), ("T5", cT5, "-"),
+                       ("measured", al.MUTED, "-"), ("model", al.MUTED, "--"),
+                       ("analytical", al.MUTED, ":")], ncol=3)
     # residuals: measured minus model, the periodic simulation interpolated onto the
     # measured times
     ax = axes[2]
@@ -910,21 +913,23 @@ def cmd_rod(args):
     xm = t_meas - t0m
     for c in ["TEC_C", "T1_C", "T3_C", "T5_C"]:
         sim_at = np.interp(xm, xs, rec[c][sl], period=P)
-        ax.plot(xm, dd[c][sel] - sim_at, color=al.SENSOR_COLORS[c], lw=1,
-                label=f"{SENSOR_LABELS[c]} measured - numerical")
+        ax.plot(xm, dd[c][sel] - sim_at, color=al.SENSOR_COLORS[c], lw=0.8)
         if t_inf is not None and c in ("T3_C", "T5_C"):
             pred = al.predict_rod(pos[c] / 100, t[sel] - dt / 2, t_inf[c][0], meas["T1_C"],
                                   kappa, nu, w)
-            ax.plot(xm, dd[c][sel] - pred, color=al.SENSOR_COLORS[c], lw=1, ls=":",
-                    label=f"{SENSOR_LABELS[c]} measured - analytical")
+            ax.plot(xm, dd[c][sel] - pred, color=al.SENSOR_COLORS[c], lw=0.8, ls=":")
     ax.axhline(0, color=al.MUTED, lw=0.8)
-    ax.set_ylabel("residual (C)")
-    ax.set_xlabel("time from a setpoint zero crossing (s); last three fitted cycles")
-    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1))
+    ax.set_ylabel("residual (C)", fontsize=8)
+    ax.set_xlabel("time from a setpoint zero crossing (s)", fontsize=8)
+    al.key_legend(ax, [("TEC", al.INK, "-"), ("T1", cT1, "-"), ("T3", cT3, "-"), ("T5", cT5, "-"),
+                       ("meas. - model", al.MUTED, "-"), ("meas. - analytical", al.MUTED, ":")], ncol=3)
     t_end = float(t_meas[-1] - t0m)
     axes[1].set_xlim(t_end - 3 * P, t_end)
     for a in axes:
         al.style_axes(a)
+        a.tick_params(labelsize=7)
+    fig.align_ylabels(axes)
+    fig.tight_layout(h_pad=0.4)
     print(f"figure: {save(fig, f'sim_rod_{tag}.png')}")
 
 

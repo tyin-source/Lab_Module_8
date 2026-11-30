@@ -78,16 +78,21 @@ Analysis (list the intervals in `data/module_08/intervals_control.csv` and
 
 ```bash
 python python/analysis/module_08_analysis_selftest.py     # check on synthetic data
-python python/analysis/module_08_control_fit.py --intervals data/module_08/intervals_control.csv --room 22.0
+python python/analysis/module_08_control_fit.py --intervals data/module_08/intervals_control.csv --name s18_3_7   # Table I and A5 Fig. 1(a)
 python python/analysis/module_08_angstrom_fit.py --intervals data/module_08/intervals_production.csv --name production   # room baseline per interval (column baseline)
 python python/analysis/module_08_angstrom_fit.py data/module_08/<run>.csv --step 7 --settle --room 22.0
 python python/analysis/module_08_simulation.py           # TEC-rod model: S18.3/S18.4 tables, P/PI simulation
 python python/analysis/module_08_simulation.py rod p300 --independent  # integrated theory-experiment-simulation comparison
 node tools/course_simulator_driver.js data/module_08/course_simulator  # course six-sensor simulator, headless
 node tools/course_simulator_lumped.js data/module_08/course_simulator  # its one-lump mode: S18.3, S18.4
-node tools/course_simulator_screens.js docs/figures/module_08/course_ui data/module_08/course_simulator/ui_csv  # screenshots + page CSVs
+node tools/course_simulator_screens.js <figure folder> data/module_08/course_simulator/ui_csv  # page screenshots (not kept in the repo) + page CSVs
 python python/analysis/module_08_course_sim.py   # course simulator vs measurement vs our model
 python python/analysis/course_simulator_replica.py   # Python replica of the course simulator: all cases, figures, check, comparison (no browser, ~1.5 min)
+python tools/gui_replay_screens.py docs/figures/module_08/evidence_replay   # GUI views rebuilt from the saved runs (marked REPLAY)
+python tools/make_a5_figures.py     # A5 figure groups (docs/figures/module_08/a5/)
+python tools/make_a5_pdf.py         # A5 markdown source -> docs/assessments/a5_angstrom.pdf
+(cd docs/assessments/a5_latex && pdflatex A5_Yin.tex && pdflatex A5_Yin.tex)   # submitted A5 (REVTeX)
+python tools/make_a5_pdf.py         # A5 LaTeX + PDF from docs/assessments/a5_angstrom_derivation_plan.md (pandoc + XeLaTeX)
 ```
 
 Figures go to `docs/figures/module_08/`, tables to `data/module_08/analysis/`.

@@ -105,6 +105,17 @@ def style_axes(ax):
     ax.title.set_color(INK)
 
 
+def key_legend(ax, entries, ncol=3, fontsize=6.5, **kw):
+    """Compact legend from proxy lines: entries = [(label, color, linestyle)].
+    Placed just above the axes by default, so it never covers the data."""
+    from matplotlib.lines import Line2D
+    handles = [Line2D([], [], color=c, ls=ls, lw=1.4) for _, c, ls in entries]
+    opts = dict(loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=ncol, fontsize=fontsize,
+                frameon=False, handlelength=1.8, columnspacing=1.0, borderaxespad=0.1)
+    opts.update(kw)
+    return ax.legend(handles, [e[0] for e in entries], **opts)
+
+
 # ------------------------------------------------------------------
 # LOADING
 # ------------------------------------------------------------------

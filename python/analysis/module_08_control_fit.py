@@ -229,6 +229,69 @@ def plot_comparison(results, fitsets, fig_dir: Path, name: str):
     return out
 
 
+# Groups for the split comparison figure: (title, [(label, legend text)], requested Tb or None)
+COMPARISON_GROUPS = [
+    ("(i) Raw PWM, u_b = 50 (reference: PWM)",
+     [("s18_3_pwm300", "zero-centred, 300 s"), ("s18_3_pwm200", "zero-centred, 200 s"),
+      ("s18_3_pwm100", "zero-centred, 100 s"), ("s18_4_pos100", "positive-only, 100 s")], None),
+    ("(ii) Same 100 s setpoint: feedforward, P, PI",
+     [("s18_6_ff100", "feedforward"), ("s18_7_p100", "P (Kp 6)"),
+      ("s18_7_pi100", "PI (Kp 6, Ki 0.04)")], 16.0),
+    ("(iii) Initial PI (Kp 6, Ki 0.04) at three periods",
+     [("s18_7_pi100", "100 s"), ("s18_7_pi200", "200 s"), ("s18_7_pi300", "300 s")], 16.0),
+    ("(iv) Tuning and selected PI",
+     [("s18_7_pi100_t1", "Kp 15, Ki 0.15, 100 s"), ("s18_7_pi100_t2", "Kp 30, Ki 0.3, 100 s"),
+      ("s18_7_pi200_sel", "Kp 30, Ki 0.3, 200 s"), ("s18_7_pi300_sel", "Kp 30, Ki 0.3, 300 s")], 16.0),
+]
+GROUP_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#6250d6"]
+
+
+def _three_cycles(f):
+    """Last three fitted cycles, aligned at a zero phase of the reference: (x in cycles,
+    TEC minus its fitted mean)."""
+    seg, ref, tec = f["seg"], f["ref"], f["tec"]
+    w, P = seg.omega, seg.period
+    t = f["sel_data"]["time_s"] - f["dt"] / 2
+    k = math.floor(((t[-1] - 3 * P) * w + ref.phase) / (2 * math.pi))
+    t0 = (2 * math.pi * k - ref.phase) / w
+    m = (t >= t0) & (t <= t0 + 3 * P)
+    return (t[m] - t0) / P, f["sel_data"]["TEC_C"][m] - tec.mean
+
+
+def plot_comparison_groups(results, fitsets, fig_dir: Path, name: str):
+    """The comparison split into four panels of at most four runs each, legends above the
+    data, so every trace can be read (same alignment as plot_comparison)."""
+    by_label = {r["label"]: (r, f) for r, f in zip(results, fitsets)}
+    groups = [g for g in COMPARISON_GROUPS if any(l in by_label for l, _ in g[1])]
+    if not groups:
+        return None
+    fig, axes = plt.subplots(2, 2, figsize=(11, 7.6), sharex=True, sharey=True)
+    for ax, (title, members, tb) in zip(axes.flat, groups):
+        if tb is not None:
+            x = np.linspace(0, 3, 400)
+            ax.plot(x, tb * np.cos(2 * np.pi * x), color=al.MUTED, lw=1.4, ls="--",
+                    label=f"requested (Tb = {tb:g} C)")
+        for k, (label, text) in enumerate(members):
+            if label not in by_label:
+                continue
+            xs, ys = _three_cycles(by_label[label][1])
+            ax.plot(xs, ys, color=GROUP_COLORS[k % len(GROUP_COLORS)], lw=1.8, label=text)
+        ax.axhline(0, color=al.MUTED, lw=0.6)
+        ax.set_title(title, fontsize=10, loc="left", pad=40)
+        ax.legend(fontsize=8, frameon=False, ncol=3, loc="lower left", bbox_to_anchor=(0, 1.0),
+                  handlelength=1.6, columnspacing=1.0, borderaxespad=0.1)
+        al.style_axes(ax)
+    for ax in axes[1]:
+        ax.set_xlabel("cycles after a zero phase of the reference")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("TEC minus its fitted mean (C)")
+    fig.tight_layout()
+    out = fig_dir / f"control_{name}_comparison_groups.png"
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
 def print_table(results):
     print("\n| Interval | Mode | Period (s) | Mean TEC (C) | Mean - room (C) | Amp (C) | "
           "Lag vs ref (deg) | Resid amp (C) | Amp ratio | Mean err (C) | RMS track (C) | "
@@ -321,6 +384,9 @@ def main(argv=None):
     print(f"\nresults: {csv_path}")
     if len(results) > 1:
         print(f"comparison figure: {plot_comparison(results, fitsets, fig_dir, name)}")
+        out = plot_comparison_groups(results, fitsets, fig_dir, name)
+        if out is not None:
+            print(f"comparison figure, split by method: {out}")
     return results
 
 

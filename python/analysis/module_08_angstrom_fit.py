@@ -417,52 +417,186 @@ def plot_frequency(results, comb, fig_dir, name):
 
 
 def plot_lengths(results, comb, fig_dir, name, length_cm):
+    # compact size: readable at single-column width in the A5 (Fig. 2)
     kappa, s_kappa = comb["kappa"][:2]
     nu, s_nu = comb["nu"][:2]
     periods = np.linspace(100, 500, 200)
     central, bands = al.length_curves(periods, kappa, s_kappa, nu, s_nu)
-    fig, ax = plt.subplots(figsize=(11, 5.4))
-    styles = {"mean": ("#1baf7a", "-", "l_mean = 1/m = sqrt(kappa/nu)"),
-              "amp": ("#2a78d6", "-", "l_amp = 1/q (amplitude falls by e)"),
-              "phase": ("#eb6834", "--", "l_phase = 1/q' (one radian of lag)")}
+    fig, ax = plt.subplots(figsize=(6.0, 4.3))
+    styles = {"mean": ("#1baf7a", "-", r"$\ell_\mathrm{mean}=1/m=\sqrt{\kappa/\nu}$"),
+              "amp": ("#2a78d6", "-", r"$\ell_\mathrm{amp}=1/q$"),
+              "phase": ("#eb6834", "--", r"$\ell_\mathrm{phase}=1/q'$")}
     for key, (color, ls, lab) in styles.items():
         ax.fill_between(periods, 100 * bands[key][0], 100 * bands[key][1], color=color,
                         alpha=0.18, lw=0)
-        ax.plot(periods, 100 * central[key], color=color, ls=ls, lw=2, label=lab)
+        ax.plot(periods, 100 * central[key], color=color, ls=ls, lw=1.8, label=lab)
     P = np.array([r["period_s"] for r in results])
     ax.errorbar(P, [r["l_amp_used_cm"] for r in results],
                 yerr=[r["l_amp_used_sigma_cm"] for r in results],
-                ls="none", marker="o", ms=7, color="#2a78d6", capsize=3, label="1/q fitted")
+                ls="none", marker="o", ms=4.5, color="#2a78d6", capsize=3, label="$1/q$ fitted")
     ax.errorbar(P, [r["l_phase_used_cm"] for r in results],
-                yerr=[r["l_phase_used_sigma_cm"] for r in results], ls="none", marker="^", ms=7,
-                color="#eb6834", capsize=3, label="1/q' fitted")
+                yerr=[r["l_phase_used_sigma_cm"] for r in results], ls="none", marker="^", ms=4.5,
+                color="#eb6834", capsize=3, label="$1/q'$ fitted")
     mm = [r for r in results if not math.isnan(r.get("m_mean_fit_per_m", float("nan")))]
     if mm:
-        m_mean, m_sig, *_ = al.weighted_mean([r["m_mean_fit_per_m"] for r in mm],
-                                              [r["m_mean_fit_sigma"] for r in mm])
-        ax.errorbar([112], [100 / m_mean], yerr=[100 * m_sig / m_mean**2],
-                    ls="none", marker="D", ms=7, color="#1baf7a", capsize=3,
-                    label="1/m from the Module 8 mean profile")
-    ax.errorbar([106], [100 / al.MODULE7_M], yerr=[100 * al.MODULE7_M_SIGMA / al.MODULE7_M**2],
-                ls="none", marker="s", ms=7, mfc="white", color="#1baf7a", capsize=3,
-                label="1/m, Module 7 stationary profile")
+        Pm = np.array([r["period_s"] for r in mm])
+        m = np.array([r["m_mean_fit_per_m"] for r in mm])
+        sm = np.array([r["m_mean_fit_sigma"] for r in mm])
+        ax.errorbar(Pm, 100 / m, yerr=100 * sm / m**2, ls="none", marker="D", ms=4.5,
+                    color="#1baf7a", capsize=3, label="$1/m$ fitted (mean profile)")
+    ax.errorbar([125], [100 / al.MODULE7_M], yerr=[100 * al.MODULE7_M_SIGMA / al.MODULE7_M**2],
+                ls="none", marker="s", ms=5, mfc="white", color="#1baf7a", capsize=3,
+                label="$1/m$, Module 7 (stationary)")
     ax.axhline(length_cm, color=al.MUTED, lw=1, ls=":")
     ax.text(498, length_cm, f"analysis length L = {length_cm:.1f} cm", ha="right", va="bottom",
             fontsize=8, color=al.INK_2)
     ax.set_xticks([100, 200, 300, 400, 500])
-    ax.set_xlim(90, 510)
-    ax.set_ylim(0, max(length_cm, 100 * central["mean"][0]) * 1.25)
-    ax.set_xlabel("Forcing period (s)")
-    ax.set_ylabel("Length (cm)")
-    ax.set_title(f"Characteristic lengths from the measured kappa = {kappa:.3g} ± {s_kappa:.2g} "
-                 f"m^2/s, nu = {nu:.3g} ± {s_nu:.2g} 1/s (bands: 16-84 %)", fontsize=9, loc="left")
-    ax.legend(fontsize=8, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0))
+    ax.set_xlim(85, 515)
+    ax.set_ylim(0, length_cm * 1.08)
+    ax.set_xlabel("Forcing period (s)", fontsize=9)
+    ax.set_ylabel("Length (cm)", fontsize=9)
+    ax.tick_params(labelsize=8)
+    ax.set_title(rf"Curves from the weighted $\kappa={kappa * 1e5:.2f}\times10^{{-5}}$ m$^2$/s, "
+                 rf"$\nu={nu * 1e3:.2f}\times10^{{-3}}$ s$^{{-1}}$; bands 16-84 %",
+                 fontsize=8.5, loc="left")
+    ax.legend(fontsize=7.5, frameon=False, loc="center right", bbox_to_anchor=(1.0, 0.52), ncol=2)
     al.style_axes(ax)
     fig.tight_layout()
     out = fig_dir / f"angstrom_{name}_lengths.png"
+    fig.savefig(out, dpi=200)
+    plt.close(fig)
+    return out
+
+
+PERIOD_COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#6250d6"]
+
+
+def plot_spatial_all(results, states, fig_dir, name):
+    """Figure group 'spatial fits': ln B, lag behind T1, and mean excess temperature
+    against position for every interval, with the model used (semi-infinite line or
+    finite insulated-tip rod) and the finite mean profile; residuals underneath."""
+    fig, axes = plt.subplots(2, 3, figsize=(15, 8.6), sharex=True,
+                             gridspec_kw={"height_ratios": [2.2, 1]})
+    sx_cm = al.POSITION_UNCERTAINTY_MM / 10
+    xs = np.linspace(0, 11, 200) / 100
+    for k, r in enumerate(results):
+        st = states[r["label"]]
+        sp, fsp, mf, L = st["sp"], st["fsp"], st["meanfit"], st["L"]
+        col = PERIOD_COLORS[k % len(PERIOD_COLORS)]
+        x_cm = 100 * sp.x
+        if r["model_used"] == "finite" and fsp is not None:
+            A = al.finite_amplitude(xs, fsp.q, fsp.qp, L)
+            Ad = al.finite_amplitude(sp.x, fsp.q, fsp.qp, L)
+            ln_model = fsp.lnB0 + np.log(np.abs(A))
+            ln_at = fsp.lnB0 + np.log(np.abs(Ad))
+            ph_model = fsp.phi0 + np.unwrap(np.angle(A))
+            ph_at = fsp.phi0 + np.unwrap(np.angle(Ad))
+        else:
+            ln_model = sp.amp_fit.intercept - sp.q * xs
+            ln_at = sp.amp_fit.intercept - sp.q * sp.x
+            ph_model = sp.phase_fit.intercept - sp.qp * xs
+            ph_at = sp.phase_fit.intercept - sp.qp * sp.x
+        lab = (f"{r['period_s']:.0f} s ({r['model_used']}): q {r['q_used']:.2f}, q' {r['qp_used']:.2f} 1/m; "
+               f"kappa {1e5 * r['kappa_used']:.2f}e-5, nu {1e3 * r['nu_used']:.2f}e-3")
+        ax = axes[0, 0]
+        ax.errorbar(x_cm, sp.lnB, yerr=sp.sigma_lnB, xerr=sx_cm, fmt="o", color=col, ms=5, capsize=2, label=lab)
+        ax.plot(100 * xs, ln_model, color=col, lw=1.2)
+        axes[1, 0].errorbar(x_cm, 100 * (sp.lnB - ln_at), yerr=100 * sp.sigma_lnB, fmt="o", color=col, ms=4, capsize=2)
+        ax = axes[0, 1]
+        ax.errorbar(x_cm, -sp.phase, yerr=sp.sigma_phase, xerr=sx_cm, fmt="o", color=col, ms=5, capsize=2)
+        ax.plot(100 * xs, -ph_model, color=col, lw=1.2)
+        axes[1, 1].errorbar(x_cm, 1000 * (sp.phase - ph_at), yerr=1000 * sp.sigma_phase, fmt="o", color=col,
+                            ms=4, capsize=2)
+        if mf is not None:
+            ax = axes[0, 2]
+            ax.errorbar(100 * mf.x, mf.theta, yerr=mf.sigma, xerr=sx_cm, fmt="o", color=col, ms=5, capsize=2,
+                        label=f"{r['period_s']:.0f} s: mL = {mf.mu:.3f} ± {mf.sigma_mu:.3f}, m = {mf.m:.2f} 1/m")
+            ax.plot(100 * xs, al.finite_mean(xs, mf.theta0, mf.m, L), color=col, lw=1.2)
+            axes[1, 2].errorbar(100 * mf.x, mf.resid, yerr=mf.sigma, fmt="o", color=col, ms=4, capsize=2)
+    axes[0, 0].set_ylabel("ln(B / 1 C)")
+    axes[0, 0].set_title("Amplitude: slope -q (curves: model used)", fontsize=10, loc="left")
+    axes[0, 0].legend(fontsize=7, frameon=False, loc="lower left")
+    axes[0, 1].set_ylabel("lag behind T1, -(phi - phi_T1) (rad)")
+    axes[0, 1].set_title("Unwrapped phase: slope q'", fontsize=10, loc="left")
+    axes[0, 2].set_ylabel("mean excess a_i - T_inf (K)")
+    axes[0, 2].set_title("Mean profile: theta0 cosh[mu(1 - x/L)]/cosh(mu)", fontsize=10, loc="left")
+    axes[0, 2].legend(fontsize=7, frameon=False)
+    axes[1, 0].set_ylabel("ln B residual (%)")
+    axes[1, 1].set_ylabel("phase residual (mrad)")
+    axes[1, 2].set_ylabel("mean residual (K)")
+    for ax in axes[1]:
+        ax.axhline(0, color=al.MUTED, lw=0.8)
+        ax.set_xlabel(f"x from hole 1 (cm); horizontal bars: +-{al.POSITION_UNCERTAINTY_MM} mm "
+                      "(half the hole diameter)")
+    for ax in axes.flat:
+        al.style_axes(ax)
+    fig.suptitle("Spatial fits at all production periods (T1-T5 = holes 1, 3, 5, 6, 7)", fontsize=11)
+    fig.tight_layout()
+    out = fig_dir / f"angstrom_{name}_spatial.png"
     fig.savefig(out, dpi=150)
     plt.close(fig)
     return out
+
+
+def plot_matched_theory(r, st, t_inf, comb, m_mean, fig_dir, name):
+    """Stage 6 items 3-4 for the matched run: theoretical T(x,t) at T1-T5 from the
+    reference pair (weighted kappa, nu of all periods) and the measured mean-profile
+    length, with the measured T1 as the boundary (a0, B0, phi0); finite insulated-tip
+    oscillation and mean. Panel 1 theory only; panel 2 measured overlay; panel 3
+    residuals. Returns the figure path and a table of predicted vs measured values."""
+    seg, dd, fits = st["seg"], st["dd"], st["fits"]
+    w, P, L = seg.omega, seg.period, st["L"]
+    kappa, nu = comb["kappa"][0], comb["nu"][0]
+    q, qp = al.q_qprime(kappa, nu, w)
+    t = dd["time_s"]
+    m = t >= t[-1] - 3 * P
+    base = fits["T1_C"]
+    rows = []
+    # compact size: readable as one of three side-by-side panels in A5 Fig. 4
+    fig, axes = plt.subplots(3, 1, figsize=(4.2, 5.6), sharex=True, gridspec_kw={"height_ratios": [1, 1.4, 1]})
+    for c in ROD_COLUMNS:
+        if c not in fits:
+            continue
+        x = st["pos_cm"][c] / 100
+        tinf = t_inf[c][0]
+        A = al.finite_amplitude(x, q, qp, L)
+        mean = tinf + (base.mean - t_inf["T1_C"][0]) * math.cosh(m_mean * (L - x)) / math.cosh(m_mean * L)
+        pred = mean + base.amp * abs(A) * np.cos(w * t + base.phase + np.angle(A))
+        col = al.SENSOR_COLORS[c]
+        lag = -np.angle(A)
+        lab = f"{SENSOR_LABELS[c]} x = {100 * x:.1f} cm: lag {lag:.2f} rad = {lag / w:.0f} s"
+        axes[0].plot(t[m], pred[m], color=col, lw=1.3, label=SENSOR_LABELS[c])
+        axes[1].plot(t[m], dd[c][m], color=col, lw=0, marker=".", ms=1.5, alpha=0.5)
+        axes[1].plot(t[m], pred[m], color=col, lw=1.0)
+        axes[2].plot(t[m], dd[c][m] - pred[m], color=col, lw=0.8)
+        f = fits[c]
+        rows.append({"sensor": SENSOR_LABELS[c], "x_cm": 100 * x,
+                     "pred_mean_C": float(mean), "meas_mean_C": f.mean,
+                     "pred_amp_C": base.amp * abs(A), "meas_amp_C": f.amp,
+                     "pred_lag_rad": lag, "meas_lag_rad": al.wrap(base.phase - f.phase) % (2 * math.pi),
+                     "rms_resid_C": float(np.sqrt(np.mean((dd[c][m] - pred[m]) ** 2)))})
+    axes[0].legend(fontsize=6.5, frameon=False, loc="lower left", bbox_to_anchor=(0.0, 1.0), ncol=5,
+                   handlelength=1.5, columnspacing=0.8, borderaxespad=0.1)
+    axes[0].text(0.99, 0.97, "theory only", transform=axes[0].transAxes, ha="right", va="top",
+                 fontsize=7, color=al.INK_2)
+    al.key_legend(axes[1], [("measured (points)", al.MUTED, "none"), ("theory (lines)", al.MUTED, "-")],
+                  ncol=2)
+    axes[1].get_legend().legend_handles[0].set_marker(".")
+    axes[2].axhline(0, color=al.MUTED, lw=0.8)
+    al.key_legend(axes[2], [("residual: measured - theory", al.MUTED, "-")], ncol=1)
+    axes[2].set_xlabel("Arduino time (s), last three settled cycles", fontsize=8)
+    for ax in axes[:2]:
+        ax.set_ylabel("T (C)", fontsize=8)
+    axes[2].set_ylabel("residual (C)", fontsize=8)
+    for ax in axes:
+        al.style_axes(ax)
+        ax.tick_params(labelsize=7)
+    fig.align_ylabels(axes)
+    fig.tight_layout()
+    out = fig_dir / f"angstrom_{name}_{r['label']}_theory_matched.png"
+    fig.savefig(out, dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    return out, rows
 
 
 # ------------------------------------------------------------------
@@ -586,6 +720,8 @@ def main(argv=None):
     ap.add_argument("--floor-amp", type=float, default=0.05)
     ap.add_argument("--floor-phase", type=float, default=0.03)
     ap.add_argument("--theory", help="label of the interval for the theory figure (default: all)")
+    ap.add_argument("--matched", default="p300",
+                    help="interval for the Stage 6 matched theory traces (reference kappa, nu)")
     ap.add_argument("--model", choices=("auto", "semi", "finite"), default="auto",
                     help="spatial model for the values used (see header)")
     ap.add_argument("--fig-dir", default=str(al.MODULE8_FIG_DIR))
@@ -609,6 +745,7 @@ def main(argv=None):
         print("no --room or --baseline: the mean-profile fit is skipped")
 
     results, all_sensors = [], []
+    states, infs = {}, {}
     for iv in intervals:
         seg = al.select_segment(iv)
         iv_inf = t_inf
@@ -616,6 +753,8 @@ def main(argv=None):
             iv_inf = None if iv.baseline.lower() == "none" else al.baseline_temperatures(iv.baseline)
             print(f"\n{iv.label}: T_inf per channel from {iv.baseline}")
         r, sensors, st = analyse(seg, args, iv_inf)
+        states[r["label"]] = st
+        infs[r["label"]] = iv_inf
         print_interval(r, sensors, st)
         print(f"figures: {plot_fits(r, st, fig_dir)}")
         if args.theory is None or args.theory == r["label"]:
@@ -653,6 +792,27 @@ def main(argv=None):
         print(f"figure: {plot_frequency(good, comb, fig_dir, name)}")
     if good:
         print(f"figure: {plot_lengths(good, comb, fig_dir, name, args.length_cm)}")
+    if len(results) > 1:
+        print(f"figure: {plot_spatial_all(results, states, fig_dir, name)}")
+    mm = [r for r in results if not math.isnan(r.get("m_mean_fit_per_m", float("nan")))]
+    matched = args.matched if args.matched in states else None
+    if good and mm and matched and infs.get(matched) is not None:
+        m_mean, m_sig, *_ = al.weighted_mean([r["m_mean_fit_per_m"] for r in mm],
+                                              [r["m_mean_fit_sigma"] for r in mm])
+        rm = next(r for r in results if r["label"] == matched)
+        out, rows = plot_matched_theory(rm, states[matched], infs[matched], comb, m_mean, fig_dir, name)
+        print(f"\nStage 6 matched run {matched}: theory from the reference pair (kappa, nu of all periods) "
+              f"and m = {m_mean:.3f} ± {m_sig:.3f} 1/m (all mean profiles), boundary = measured T1")
+        print("| Sensor | x (cm) | Mean theory / meas (C) | Amplitude theory / meas (C) | "
+              "Lag behind T1 theory / meas (rad) | Time lag theory (s) | RMS residual (C) |")
+        print("| --- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for row in rows:
+            print(f"| {row['sensor']} | {row['x_cm']:.1f} | {row['pred_mean_C']:.2f} / {row['meas_mean_C']:.2f} | "
+                  f"{row['pred_amp_C']:.3f} / {row['meas_amp_C']:.3f} | {row['pred_lag_rad']:.3f} / "
+                  f"{row['meas_lag_rad']:.3f} | {row['pred_lag_rad'] / rm['omega_rad_s']:.1f} | "
+                  f"{row['rms_resid_C']:.3f} |")
+        write_rows([{"label": matched, **row} for row in rows], out_dir / f"angstrom_{name}_{matched}_theory.csv")
+        print(f"figure: {out}")
     print_finite_table(all_sensors)
     write_rows(results, out_dir / f"angstrom_{name}.csv")
     write_rows(all_sensors, out_dir / f"angstrom_{name}_sensors.csv")

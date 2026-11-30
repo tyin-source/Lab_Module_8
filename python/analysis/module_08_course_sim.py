@@ -125,7 +125,8 @@ def s19():
               f"{r['rms_tracking_C']:.2f} | {100 * r['saturated_fraction']:.0f} % | {r['T1_amp_C']:.2f} |")
     print(f"table: {write(ANALYSIS / out_name('course_sim_s19', 'csv'), out)}")
 
-    fig, axes = plt.subplots(2, 1, figsize=(10, 6.5), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
+    # compact size so the panel stays readable when placed at half page width in A5 Fig. 1
+    fig, axes = plt.subplots(2, 1, figsize=(5.6, 4.0), sharex=True, gridspec_kw={"height_ratios": [2, 1]})
     cols = [al.SENSOR_COLORS["T2_C"], al.SENSOR_COLORS["T1_C"], al.SENSOR_COLORS["T3_C"]]
     first = True
     for (case, *_), col in zip(cases, cols):
@@ -136,15 +137,17 @@ def s19():
             first = False
         axes[0].plot(t, d["T0_C"][s], color=col, label=f"{case} (T0)")
         axes[1].plot(t, d["pwm"][s], color=col)
-    axes[0].set_ylim(top=63)
-    axes[0].legend(fontsize=7, frameon=False, ncol=4, loc="upper center")
-    axes[0].set_ylabel("feedback temperature T0 (C)")
-    axes[1].set_ylabel("PWM (2.55 x duty %)")
-    axes[1].set_xlabel("time in the last five cycles (s)")
-    axes[0].set_title("Course six-sensor simulator, 100 s: P (Kp 6 PWM/C) vs PI (Ki 0.04) and the "
-                      "adjusted PI (Kp 30, Ki 0.3), gains / 2.55 in %/C", fontsize=9)
+    axes[0].set_ylim(top=68)
+    axes[0].legend(fontsize=7, frameon=False, ncol=2, loc="upper center")
+    axes[0].set_ylabel("feedback T0 (C)", fontsize=9)
+    axes[1].set_ylabel("PWM (2.55 x duty %)", fontsize=9)
+    axes[1].set_xlabel("time in the last five cycles (s)", fontsize=9)
+    axes[0].set_title("Course simulator, 100 s: P (Kp 6), PI (Ki 0.04),\n"
+                      "adjusted PI (Kp 30, Ki 0.3); gains / 2.55 in %/C", fontsize=9)
     for ax in axes:
         al.style_axes(ax)
+        ax.tick_params(labelsize=8)
+    fig.tight_layout()
     FIGS.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGS / out_name("course_sim_s19_p_pi100", "png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
@@ -204,43 +207,47 @@ def figure_p300(out):
     xs = ts + f["setpoint_C"].phase / w
     shift = round((xs[-1] - xm[-1]) / P) * P     # end the simulated cycles with the measured ones
     xs = xs - shift
-    fig = plt.figure(figsize=(11, 10))
-    gs = fig.add_gridspec(3, 1, height_ratios=[1.3, 1.6, 1.2], hspace=0.35)
+    # compact size: readable as one of three side-by-side panels in A5 Fig. 4
+    fig = plt.figure(figsize=(4.2, 5.6))
+    gs = fig.add_gridspec(3, 1, height_ratios=[1, 1.4, 1], hspace=0.62)
     a0 = fig.add_subplot(gs[0])
     axes = [a0, fig.add_subplot(gs[1], sharex=a0), fig.add_subplot(gs[2])]
+    cT1, cT3, cT5 = (al.SENSOR_COLORS[c] for c in ("T1_C", "T3_C", "T5_C"))
     ax = axes[0]
-    ax.plot(xm, seg.data["setpoint_C"], color=al.REFERENCE_COLOR, lw=1, label="setpoint")
-    ax.plot(xm, seg.data["TEC_C"], color=al.INK, lw=1.5, label="TEC measured (feedback)")
-    ax.plot(xs, d["T0_C"][s], color=al.INK, lw=1, ls="--", label="course sim T0 (feedback)")
-    ax.plot(xm, seg.data["T1_C"], color=al.SENSOR_COLORS["T1_C"], lw=1.5, label="T1 measured")
-    ax.plot(xs, d["T1_C"][s], color=al.SENSOR_COLORS["T1_C"], lw=1, ls="--", label="T1 course sim")
-    ax.set_ylabel("T (C)")
-    ax.set_title("300 s: course six-sensor simulator vs measurement, aligned on the setpoint phase. "
-                 "Boundary first: the simulator's T1 swings far more", fontsize=9)
-    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1))
+    ax.plot(xm, seg.data["setpoint_C"], color=al.REFERENCE_COLOR, lw=0.9)
+    ax.plot(xm, seg.data["TEC_C"], color=al.INK, lw=1.3)
+    ax.plot(xs, d["T0_C"][s], color=al.INK, lw=0.9, ls="--")
+    ax.plot(xm, seg.data["T1_C"], color=cT1, lw=1.3)
+    ax.plot(xs, d["T1_C"][s], color=cT1, lw=0.9, ls="--")
+    ax.set_ylabel("T (C)", fontsize=8)
+    al.key_legend(ax, [("setpoint", al.REFERENCE_COLOR, "-"), ("TEC / T0", al.INK, "-"), ("T1", cT1, "-"),
+                       ("measured", al.MUTED, "-"), ("course sim.", al.MUTED, "--")], ncol=3)
     ax = axes[1]
     for c in ["T1_C", "T3_C", "T5_C"]:
         col = al.SENSOR_COLORS[c]
-        ax.plot(xm, seg.data[c], color=col, lw=1.6, label=f"{LABELS[c]} measured")
-        ax.plot(xs, d[c][s], color=col, lw=1, ls="--", label=f"{LABELS[c]} course sim")
-    ax.set_ylabel("T (C)")
-    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1))
+        ax.plot(xm, seg.data[c], color=col, lw=1.4)
+        ax.plot(xs, d[c][s], color=col, lw=0.9, ls="--")
+    ax.set_ylabel("T (C)", fontsize=8)
+    ax.set_xlabel("time from a setpoint zero crossing (s)", fontsize=8)
+    al.key_legend(ax, [("T1", cT1, "-"), ("T3", cT3, "-"), ("T5", cT5, "-"),
+                       ("measured", al.MUTED, "-"), ("course sim.", al.MUTED, "--")], ncol=3)
     ax = axes[2]
     rows = [r for r in out if r["period_s"] == 300 and r["sensor"] != "TEC/T0"]
     x = np.arange(len(rows))
     for k, (src, col, mk) in enumerate([("meas", al.INK, "o"), ("course", al.SENSOR_COLORS["T2_C"], "s"),
                                         ("our_model", al.SENSOR_COLORS["T1_C"], "^")]):
-        ax.plot(x, [r[f"{src}_amp_over_T1"] for r in rows], marker=mk, color=col, lw=1,
-                label={"meas": "measured", "course": "course simulator", "our_model": "our model"}[src])
+        ax.plot(x, [r[f"{src}_amp_over_T1"] for r in rows], marker=mk, ms=4, color=col, lw=0.9,
+                label={"meas": "measured", "course": "course sim.", "our_model": "our model"}[src])
     ax.set_xticks(x, [r["sensor"] for r in rows])
-    ax.set_ylabel("amplitude / T1 amplitude")
-    ax.legend(fontsize=7, frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1))
-    ax.set_title("Normalized to T1 (rod transport only): the three agree", fontsize=9)
-    axes[1].set_xlabel("time from a setpoint zero crossing (s); last three cycles")
+    ax.set_ylabel("B / B(T1)", fontsize=8)
+    ax.legend(fontsize=6.5, frameon=False, loc="upper right")
+    ax.set_title("normalized to T1: rod transport only", fontsize=7.5, loc="left")
     for a in axes:
         al.style_axes(a)
+        a.tick_params(labelsize=7)
     t_end = float(xm[-1])
     axes[0].set_xlim(t_end - 3 * P, t_end)
+    fig.align_ylabels(axes)
     fig.savefig(FIGS / out_name("course_sim_p300_comparison", "png"), dpi=150, bbox_inches="tight")
     plt.close(fig)
     print(f"figure: docs/figures/module_08/{out_name('course_sim_p300_comparison', 'png')}")
