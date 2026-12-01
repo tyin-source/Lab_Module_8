@@ -2,8 +2,8 @@
 
 *Author:* Tianren Yin, Team TEC 10 (single-person team) · *Date:* 2 Dec 2026
 
-Repository: [REPO_URL](REPO_URL). Every number, table, and figure below comes from the frozen commit
-[`FROZEN_SHORT`](REPO_URL/tree/FROZEN_FULL) (full hash `FROZEN_FULL`). Section 9 lists the
+Repository: [https://github.com/tyin-source/Lab_Module_8](https://github.com/tyin-source/Lab_Module_8). Every number, table, and figure below comes from the frozen commit
+[`0428ed3`](https://github.com/tyin-source/Lab_Module_8/tree/0428ed390919b3356cb17dfc4ab78b52f5c77842) (full hash `0428ed390919b3356cb17dfc4ab78b52f5c77842`). Section 9 lists the
 commands that reproduce them.
 
 ---
@@ -404,7 +404,7 @@ which tests the temper without any thermal measurement.
 
 ## 9. Reproducibility
 
-The frozen commit `FROZEN_SHORT` reproduces every number above from the raw files in
+The frozen commit `0428ed3` reproduces every number above from the raw files in
 `data/module_08/` and `data/history/` (no hand-edited values). From a fresh clone:
 
 ```bash
