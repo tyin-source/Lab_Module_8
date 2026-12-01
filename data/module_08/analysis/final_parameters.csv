@@ -1,0 +1,22 @@
+quantity,value,uncertainty,unit,source
+Forcing periods,"100, 200, 300, 400, 500",exact,s,Arduino schedule (intervals_production.csv)
+Angular frequency omega,0.0628 to 0.0126,exact,rad/s,2 pi / period
+Sensor positions x (T1-T5),"0, 2.4, 5.0, 7.6, 10.2",1.3 mm each,cm,Module 7 hole map; +-half hole diameter
+Analysis length L,26.90,0.05,cm,"first hole to tip, Module 7"
+Rod diameter d,12.70,0.02,mm,"caliper, Module 7"
+Cross-section A = pi d^2 / 4,126.7,0.4,mm^2,from d
+Perimeter P = pi d,39.90,0.06,mm,from d
+q (per period),20.93 / 14.86 / 12.29 / 10.80 / 9.82,0.38 / 0.25 / 0.21 / 0.20 / 0.19,1/m,angstrom_production.csv (q_used)
+q' (per period),19.88 / 13.94 / 11.32 / 9.61 / 8.40,0.36 / 0.23 / 0.19 / 0.17 / 0.16,1/m,angstrom_production.csv (qp_used)
+Thermal diffusivity kappa,7.504,0.314,1e-5 m^2/s,"omega / (2 q q'), five periods, Monte Carlo"
+Side-loss rate nu,1.99,0.07,1e-3 1/s,"kappa (q^2 - q'^2), five periods, Monte Carlo"
+Density rho,2700,10,kg/m^3,6061: 2.70 g/cm^3 (ASM Handbook Vol. 2); +-10 for alloy range
+Specific heat c,896,10,J/(kg K),6061: 896 J/(kg K) at 25 C (ASM Handbook Vol. 2); +-10 covers 25-40 C
+Thermal conductivity k = kappa rho c,182,8,W/(m K),Monte Carlo
+Heat-transfer coefficient h = nu rho c A / P,15.3,0.6,W/(m^2 K),Monte Carlo
+Stationary decay m (mean profiles),4.950,0.031,1/m,finite insulated-tip fit of the means
+sqrt(nu / kappa) (oscillation),5.149,0.148,1/m,Monte Carlo
+"h from the stationary profile, m^2 k d / 4",14.1,0.6,W/(m^2 K),m and k above
+mL,1.33,0.01,1,m L
+Transverse Biot h d / (4 k),2.7e-04,2e-05,1,"final h, k"
+"Finite-length correction at T5, 500 s",3.8,,%,|cosh[s(L-x)]/cosh(sL) e^{sx} - 1|

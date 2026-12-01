@@ -20,6 +20,8 @@ heat loss ($\nu$). This repository extends the Module 7 rod instrument
 | `python/analysis/angstrom_lib.py` | Shared analysis: common time fit, settling test, spatial fits, $\kappa$ and $\nu$, finite-rod and Biot checks, mean-profile fit, predictions, characteristic lengths |
 | `python/analysis/module_08_control_fit.py` | S18.3–S18.8: TEC and T1 fits against the PWM or setpoint; lag, residual amplitude, amplitude ratio, mean and RMS tracking error, saturation; effective $\tau$ and $\chi$ with the rod mounted |
 | `python/analysis/module_08_angstrom_fit.py` | S18.9–S18.10 and Stage 6: settling, per-sensor fits, $q$, $q'$, $\kappa$, $\nu$, model checks, mean profile, theory overlay, frequency consistency, characteristic-length plot |
+| `python/analysis/module_08_final_analysis.py` | Part II (C6/F1): Monte Carlo propagation (positions common to all periods, $L$, $d$, $\rho$, $c$, fit uncertainties) to $\kappa$, $\nu$, $k$, $h$; error budget; stationary vs periodic, $mL$, finite-length and transverse-Biot checks with the final parameters |
+| `docs/assessments/final_thermal_transport_analysis.md` | Final thermal-transport analysis (C6/F1 write-up); PDF built by `tools/make_final_pdf.py`; slides in `docs/assessments/f1_slides/` |
 | `python/analysis/module_08_analysis_selftest.py` | Runs both analysis scripts on synthetic data with known parameters |
 | `data/module_08/intervals_*.csv` | The analysis intervals (file, step, times) behind each result and figure |
 | `data/module_08/` | Raw runs; the record format is in its README |
@@ -92,6 +94,10 @@ python tools/gui_replay_screens.py docs/figures/module_08/evidence_replay   # GU
 python tools/make_a5_figures.py     # A5 figure groups (docs/figures/module_08/a5/)
 python tools/make_a5_pdf.py         # A5 markdown source -> docs/assessments/a5_angstrom.pdf
 (cd docs/assessments/a5_latex && pdflatex A5_Yin.tex && pdflatex A5_Yin.tex)   # submitted A5 (REVTeX)
+python python/analysis/module_08_final_analysis.py   # Part II: k, h, Monte Carlo uncertainty, checks (~75 s, seed 39)
+python tools/make_final_figures.py    # F1 figures: instrument chain, production record
+python tools/make_final_pdf.py       # F1 write-up PDF from docs/assessments/final_thermal_transport_analysis.md
+(cd docs/assessments/f1_slides && xelatex F1_slides.tex && xelatex F1_slides.tex)   # F1 slides
 python tools/make_a5_pdf.py         # A5 LaTeX + PDF from docs/assessments/a5_angstrom_derivation_plan.md (pandoc + XeLaTeX)
 ```
 
