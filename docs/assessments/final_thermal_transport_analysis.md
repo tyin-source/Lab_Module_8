@@ -3,8 +3,8 @@
 *Team:* TEC 10, Tianren Yin and PARTNER_NAME · *Date:* 2 Dec 2026
 
 Repository: <https://github.com/tyin-source/Lab_Module_8>. Every number, table, and figure below
-comes from the frozen commit [`FROZEN_SHORT`](https://github.com/tyin-source/Lab_Module_8/tree/FROZEN_FULL)
-(full hash `FROZEN_FULL`). Section 9 lists the commands that reproduce them.
+comes from the frozen commit [`4736100`](https://github.com/tyin-source/Lab_Module_8/tree/4736100d92d505e557c65bd21268e4b7cb837c49)
+(full hash `4736100d92d505e557c65bd21268e4b7cb837c49`). Section 9 lists the commands that reproduce them.
 
 ---
 
@@ -335,7 +335,7 @@ indicates O, the measurement is confirmed.
 
 ## 9. Reproducibility
 
-The frozen commit `FROZEN_SHORT` reproduces every number above from the raw files in
+The frozen commit `4736100` reproduces every number above from the raw files in
 `data/module_08/` (no hand-edited values). From a fresh clone:
 
 ```bash
