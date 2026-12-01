@@ -146,6 +146,11 @@ This checks the loose contact behind the Module 7 power dropouts.
 One row per action. Link the saved file, figure, code checkpoint, or note, state the
 principal result, and record any departure from the procedure.
 
+Commit hashes in this table, in section 5, and in the run metadata (`_meta.txt`) refer to
+the team's original working repository, where the runs and the analysis were made. This
+repository holds the same sketch, GUI, data, analysis code, and figures; the code
+checkpoint for the A5 figures and results is commit `0a1c1be` of this repository.
+
 | Step | Action | Evidence (file, figure, commit) | Principal result | Departures |
 | --- | --- | --- | --- | --- |
 | S18.1 | Channels, units, positions, safety limits | Sensor map (section 2); `data/module_08/angstrom_20261116-211726_meta.txt` (rows `check_channels`, `test_tec_limit`, `test_t1_limit`, `room_before` of `schedules/s18_3_4_raw_pwm.csv`) | Channels identified by unplugging each thermistor (its column reads `nan`); the first heating shows T1–T5 responding in hole order (amplitude falling, lag growing). Channel spread with the TEC off: 0.94 °C at the start (rod still slightly warmer than the TEC), 0.23 °C in the room baseline; below 1 °C, no corrections. Positions: Module 7 hole positions, ±1.3 mm. Shutdown tests PASS: TEC limit lowered to 23.67 °C, stop at TEC 23.89 °C after 12 s; T1 limit lowered to 24.37 °C, stop at T1 24.42 °C after 47 s; limits restored to 60 and 56 °C. Room temperature 21.73 °C. Period ≥ 100 s enforced by the sketch | Positions from the Module 7 hole measurement; limits tested by lowering them by command instead of warming T1 by hand |
