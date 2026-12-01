@@ -19,6 +19,16 @@
 \graphicspath{{../../figures/module_08/a5/}}
 
 \begin{document}
+% keep floats close to the text that discusses them
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{3}
+\raggedbottom
+
 
 \preprint{Phys 39 Module 8 -- A5}
 
@@ -43,6 +53,49 @@ Assignment A5 (individual). Repository: \repourl; Git commit \texttt{\commit}.
 \end{abstract}
 
 \maketitle
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.8\textwidth]{a5_fig1_boundary_control.png}
+\caption{\label{fig:control}Boundary control. (a) Settled TEC response (TEC minus its fitted mean,
+so mean errors are in Table~\ref{tab:control}) over three cycles, aligned at a zero phase of the
+reference, split by method: (i) raw PWM, $u_b=50$, zero-centered at 300/200/100~s and
+positive-only at 100~s (reference: PWM); (ii) feedforward, P, and PI ($K_p$ 6, $K_i$ 0.04) at
+the same 100~s setpoint; (iii) initial PI at 100/200/300~s; (iv) tuning ($K_p$ 15, $K_i$ 0.15)
+and selected PI ($K_p$ 30, $K_i$ 0.3) at 100/200/300~s. Dashed: requested amplitude
+$T_b=16\degC$. (b) Our calibrated TEC--rod model (\texttt{sim\_control.csv}) and (c) the course
+six-sensor simulator (\texttt{course\_sim\_s19.csv}) at 100~s: P ($K_p$ 6), PI ($K_i$ 0.04), and the
+adjusted PI ($K_p$ 30, $K_i$ 0.3), with the PWM below (the model's cooling limit $-255$ is visible;
+the apparatus touched it in 0.4\% of records). Measured runs: \texttt{angstrom\_20261116-211726}
+(steps 32--35), \texttt{angstrom\_20261117-083725} (steps 20--26), and \texttt{-114802} (steps
+20--26); intervals in \texttt{intervals\_control.csv}.}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{\label{tab:control}Measured boundary control (source
+\texttt{data/module\_08/analysis/control\_s18\_3\_7.csv}). Setpoint $40+16\sin(2\pi t/\tau)$;
+gains in PWM/\degC\ and PWM/(\degC\,s); at least four settled cycles per case.}
+\begin{ruledtabular}
+\begin{tabular}{lrrrrrrrr}
+Method & $\tau$ (s) & $K_p$ & $K_i$ & Mean error (\degC) & Amplitude ratio & Lag ($^\circ$) & RMS error (\degC) & Saturated \\
+\hline
+Feedforward & 100 & -- & -- & $-2.88$ & 0.20 & 76.9 & 11.5 & 0\% \\
+P & 100 & 6 & 0 & $-4.95$ & 0.48 & 47.0 & 10.1 & 0\% \\
+PI, initial & 100 & 6 & 0.04 & $-0.01$ & 0.50 & 52.4 & 9.2 & 0\% \\
+PI, initial & 200 & 6 & 0.04 & $-0.01$ & 0.63 & 35.9 & 7.0 & 0\% \\
+PI, initial & 300 & 6 & 0.04 & $-0.01$ & 0.70 & 28.8 & 5.9 & 0\% \\
+PI, tuning 1 & 100 & 15 & 0.15 & $+0.03$ & 0.83 & 29.5 & 5.9 & 0\% \\
+\textbf{PI, selected} & 100 & 30 & 0.3 & $+0.08$ & 0.94 & 15.4 & 3.4 & 0.4\% \\
+\textbf{PI, selected} & 200 & 30 & 0.3 & $-0.00$ & 0.95 & 9.2 & 2.0 & 0\% \\
+\textbf{PI, selected} & 300 & 30 & 0.3 & $-0.00$ & 0.96 & 6.9 & 1.5 & 0\% \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+
+
+
+
+
 
 %======================================================================
 \section{Evidence record, data, and code (Part 1)}\label{sec:evidence}
@@ -81,26 +134,7 @@ $|\text{mean error}|\le0.2\degC$, amplitude ratio $\ge0.90$, lag $\le20^\circ$, 
 sustained saturation. Results are in Table~\ref{tab:control}; Fig.~\ref{fig:control}(a)
 shows the runs over three settled cycles, grouped by method.
 
-\begin{table*}[t]
-\caption{\label{tab:control}Measured boundary control (source
-\texttt{data/module\_08/analysis/control\_s18\_3\_7.csv}). Setpoint $40+16\sin(2\pi t/\tau)$;
-gains in PWM/\degC\ and PWM/(\degC\,s); at least four settled cycles per case.}
-\begin{ruledtabular}
-\begin{tabular}{lrrrrrrrr}
-Method & $\tau$ (s) & $K_p$ & $K_i$ & Mean error (\degC) & Amplitude ratio & Lag ($^\circ$) & RMS error (\degC) & Saturated \\
-\hline
-Feedforward & 100 & -- & -- & $-2.88$ & 0.20 & 76.9 & 11.5 & 0\% \\
-P & 100 & 6 & 0 & $-4.95$ & 0.48 & 47.0 & 10.1 & 0\% \\
-PI, initial & 100 & 6 & 0.04 & $-0.01$ & 0.50 & 52.4 & 9.2 & 0\% \\
-PI, initial & 200 & 6 & 0.04 & $-0.01$ & 0.63 & 35.9 & 7.0 & 0\% \\
-PI, initial & 300 & 6 & 0.04 & $-0.01$ & 0.70 & 28.8 & 5.9 & 0\% \\
-PI, tuning 1 & 100 & 15 & 0.15 & $+0.03$ & 0.83 & 29.5 & 5.9 & 0\% \\
-\textbf{PI, selected} & 100 & 30 & 0.3 & $+0.08$ & 0.94 & 15.4 & 3.4 & 0.4\% \\
-\textbf{PI, selected} & 200 & 30 & 0.3 & $-0.00$ & 0.95 & 9.2 & 2.0 & 0\% \\
-\textbf{PI, selected} & 300 & 30 & 0.3 & $-0.00$ & 0.96 & 6.9 & 1.5 & 0\% \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
+
 
 \paragraph*{Raw PWM [Fig.~\ref{fig:control}(a)].}
 Zero-centered PWM ($u_b=50$) raises the mean by 3.7--3.9\degC\ and distorts the waveform
@@ -137,24 +171,20 @@ needs the rod temperature at $x=0$. The TEC sensor sits in the TEC base behind a
 has only 0.47 of the TEC amplitude and lags it by 0.54~rad at 300~s. Using the measured T1
 absorbs any boundary-control imperfection.
 
-\begin{figure*}[t]
-\centering\includegraphics[width=0.8\textwidth]{a5_fig1_boundary_control.png}
-\caption{\label{fig:control}Boundary control. (a) Settled TEC response (TEC minus its fitted mean,
-so mean errors are in Table~\ref{tab:control}) over three cycles, aligned at a zero phase of the
-reference, split by method: (i) raw PWM, $u_b=50$, zero-centered at 300/200/100~s and
-positive-only at 100~s (reference: PWM); (ii) feedforward, P, and PI ($K_p$ 6, $K_i$ 0.04) at
-the same 100~s setpoint; (iii) initial PI at 100/200/300~s; (iv) tuning ($K_p$ 15, $K_i$ 0.15)
-and selected PI ($K_p$ 30, $K_i$ 0.3) at 100/200/300~s. Dashed: requested amplitude
-$T_b=16\degC$. (b) Our calibrated TEC--rod model (\texttt{sim\_control.csv}) and (c) the course
-six-sensor simulator (\texttt{course\_sim\_s19.csv}) at 100~s: P ($K_p$ 6), PI ($K_i$ 0.04), and the
-adjusted PI ($K_p$ 30, $K_i$ 0.3), with the PWM below (the model's cooling limit $-255$ is visible;
-the apparatus touched it in 0.4\% of records). Measured runs: \texttt{angstrom\_20261116-211726}
-(steps 32--35), \texttt{angstrom\_20261117-083725} (steps 20--26), and \texttt{-114802} (steps
-20--26); intervals in \texttt{intervals\_control.csv}.}
-\end{figure*}
+
 
 %======================================================================
 \section{Q2: Characteristic lengths in $T(x,t)$}\label{sec:q2}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{a5_fig2_characteristic_lengths.png}
+\caption{\label{fig:lengths}$1/m$, $1/q$, $1/q'$ against forcing period from the weighted
+$\kappa,\nu$ of the five production intervals (bands: 16--84\% from their uncertainties).
+Points ($\pm1\sigma$, most bars smaller than the markers): $1/q$, $1/q'$, and the mean-profile
+$1/m$ fitted at each period, and Module 7's stationary $1/m$. Dotted line: the analysis length $L$. Intervals in \texttt{intervals\_production.csv}
+(\texttt{angstrom\_20261117-132324}, steps 22--23; \texttt{-161210}, steps 23--25).}
+\end{figure}
+
 
 \paragraph*{Expression used.}
 The boundary is the measured rod temperature at hole 1, not the setpoint:
@@ -167,9 +197,10 @@ T(x,t)=T_\infty+(a_0-T_\infty)\frac{\cosh[m(L-x)]}{\cosh mL}\\
 \label{eq:T}
 \end{multline}
 \begin{equation}
-\frac{\cosh[s(L-x)]}{\cosh sL}=A(x)e^{-i\phi(x)},\quad s=q+iq'=\sqrt{\frac{\nu+i\omega}{\kappa}},
+\frac{\cosh[s(L-x)]}{\cosh sL}=A(x)e^{-i\phi(x)},
+\label{eq:A}
 \end{equation}
-with $m^2=\nu/\kappa=q^2-q'^2$ and $2qq'=\omega/\kappa$. The $\cosh[m(L-x)]/\cosh mL$ term sets
+with $s=q+iq'=\sqrt{(\nu+i\omega)/\kappa}$, $m^2=\nu/\kappa=q^2-q'^2$ and $2qq'=\omega/\kappa$. The $\cosh[m(L-x)]/\cosh mL$ term sets
 the mean excess (scale $\lmean=1/m$); $A(x)$ sets the oscillation amplitude
 ($\approx e^{-x/\lamp}$ away from the tip); $\phi(x)$ sets the lag ($\approx x/\lphase$). I
 used the finite mean at every period ($mL=1.33$) and the finite oscillation where the
@@ -177,7 +208,9 @@ insulated-tip check requires it (200--500~s). The mean part is the insulated-tip
 (Lienhard~\cite{Lienhard}, Sec.~4.5); the derivation and Checks 1--4 are in the team
 notes~\cite{notes}, \S7.
 
-\begin{table}[b]
+
+
+\begin{table}[t]
 \caption{\label{tab:lengths}Characteristic lengths fitted at each period ($\pm1\sigma$) and, in
 parentheses, computed from the weighted $\kappa=7.57\times10^{-5}~\mathrm{m^2/s}$,
 $\nu=1.91\times10^{-3}~\mathrm{s^{-1}}$ (Fig.~\ref{fig:lengths}). $\lmean$: mean-profile fit
@@ -207,6 +240,33 @@ $\sqrt{\kappa/\nu}=19.9$~cm: the steady mean and the oscillation imply the same 
 oscillation amplitude falls by $e$, and $\lphase$ the distance for one radian of lag (a time
 lag $\Delta t=\Delta\phi/\omega$).
 
+\begin{table*}[t]
+\caption{\label{tab:kappa}Spatial-fit parameters at the five production periods
+(\texttt{data/module\_08/analysis/angstrom\_production.csv}); finite-rod fit from 200~s on.}
+\begin{ruledtabular}
+\begin{tabular}{rrcccccl}
+$\tau$ (s) & Cycles & $q$ (m$^{-1}$) & $q'$ (m$^{-1}$) & $\kappa$ ($10^{-5}$ m$^2$/s) & $\nu$ ($10^{-3}$ s$^{-1}$) & & Model \\
+\hline
+100 & 13 & $20.93\pm0.38$ & $19.88\pm0.36$ & $7.55\pm0.19$ & $3.2\pm1.6$ & & semi-infinite \\
+200 & 5 & $14.86\pm0.25$ & $13.94\pm0.23$ & $7.58\pm0.18$ & $2.0\pm0.7$ & & finite \\
+300 & 6 & $12.29\pm0.21$ & $11.32\pm0.19$ & $7.53\pm0.18$ & $1.73\pm0.51$ & & finite \\
+400 & 6 & $10.80\pm0.20$ & $9.61\pm0.17$ & $7.57\pm0.20$ & $1.83\pm0.41$ & & finite \\
+500 & 6 & $9.82\pm0.19$ & $8.40\pm0.16$ & $7.61\pm0.21$ & $1.97\pm0.34$ & & finite \\
+\hline
+\multicolumn{4}{l}{\textbf{weighted}} & $\mathbf{7.57\pm0.09}$ & $\mathbf{1.91\pm0.22}$ & & \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=0.78\textwidth]{a5_fig3_spatial_fits.png}
+\caption{\label{fig:spatial}Spatial fits. (a) Common-time-fit amplitudes, unwrapped phases,
+and means at T1--T5 (holes 1, 3, 5, 6, 7) for the five production intervals, with the model
+used and residuals; horizontal bars $\pm1.3$~mm. (b) $\kappa$ and $\nu$ against period with
+weighted means. Intervals in \texttt{intervals\_production.csv}
+(\texttt{angstrom\_20261117-132324}, steps 22--23; \texttt{-161210}, steps 23--25).}
+\end{figure*}
+
 \paragraph*{Period dependence.}
 $\lmean=\sqrt{\kappa/\nu}$ contains no frequency: it is the steady balance of axial conduction
 and side loss. The oscillation lengths follow from $\Omega$,
@@ -231,16 +291,13 @@ Over the 10.2~cm span the amplitude falls to 12\% at 100~s (T5 0.54\degC, SNR $\
 only to 35\% at 500~s, so the sensors sit toward the base (holes 1, 3, 5, 6, 7): all are measurable
 at 100~s and the farthest is as far from the tip reflection as possible at 500~s.
 
-\begin{figure}[t]
-\centering\includegraphics[width=\columnwidth]{a5_fig2_characteristic_lengths.png}
-\caption{\label{fig:lengths}$1/m$, $1/q$, $1/q'$ against forcing period from the weighted
-$\kappa,\nu$ of the five production intervals (bands: 16--84\% from their uncertainties).
-Points ($\pm1\sigma$, most bars smaller than the markers): $1/q$, $1/q'$, and the mean-profile
-$1/m$ fitted at each period, and Module 7's stationary $1/m$. Dotted line: the analysis length $L$. Intervals in \texttt{intervals\_production.csv}
-(\texttt{angstrom\_20261117-132324}, steps 22--23; \texttt{-161210}, steps 23--25).}
-\end{figure}
+
 
 %======================================================================
+
+
+
+
 \section{Q3: Diffusivity and heat loss}\label{sec:q3}
 
 \paragraph*{Claim.}
@@ -264,23 +321,7 @@ $c=896~\mathrm{J/(kg\,K)}$, $k=\kappa\rho c\approx183~\WmK$, 9\% above the handb
 value (167), and $h=\nu\rho c\,d/4\approx15~\WmmK$, typical of natural convection plus
 radiation (examined in Module~8, Part~II).
 
-\begin{table*}[t]
-\caption{\label{tab:kappa}Spatial-fit parameters at the five production periods
-(\texttt{data/module\_08/analysis/angstrom\_production.csv}); finite-rod fit from 200~s on.}
-\begin{ruledtabular}
-\begin{tabular}{rrcccccl}
-$\tau$ (s) & Cycles & $q$ (m$^{-1}$) & $q'$ (m$^{-1}$) & $\kappa$ ($10^{-5}$ m$^2$/s) & $\nu$ ($10^{-3}$ s$^{-1}$) & & Model \\
-\hline
-100 & 13 & $20.93\pm0.38$ & $19.88\pm0.36$ & $7.55\pm0.19$ & $3.2\pm1.6$ & & semi-infinite \\
-200 & 5 & $14.86\pm0.25$ & $13.94\pm0.23$ & $7.58\pm0.18$ & $2.0\pm0.7$ & & finite \\
-300 & 6 & $12.29\pm0.21$ & $11.32\pm0.19$ & $7.53\pm0.18$ & $1.73\pm0.51$ & & finite \\
-400 & 6 & $10.80\pm0.20$ & $9.61\pm0.17$ & $7.57\pm0.20$ & $1.83\pm0.41$ & & finite \\
-500 & 6 & $9.82\pm0.19$ & $8.40\pm0.16$ & $7.61\pm0.21$ & $1.97\pm0.34$ & & finite \\
-\hline
-\multicolumn{4}{l}{\textbf{weighted}} & $\mathbf{7.57\pm0.09}$ & $\mathbf{1.91\pm0.22}$ & & \\
-\end{tabular}
-\end{ruledtabular}
-\end{table*}
+
 
 \paragraph*{Fit outputs and algebra.}
 \href{https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/data/module_08/analysis/angstrom_production.csv}{\path{angstrom_production.csv}} (per
@@ -297,6 +338,19 @@ Fitted on its own as $\theta_0\cosh[\mu(1-x/L)]/\cosh\mu$ ($\mu=mL$, uncertainty
 propagated), the mean gives $m=4.83$--$5.03~\mathrm{m^{-1}}$ (weighted $4.95\pm0.03$), against
 $\sqrt{\nu/\kappa}=5.03\pm0.29~\mathrm{m^{-1}}$ ($0.3\sigma$) and Module~7's $4.90\pm0.04$: a
 different part of the signal confirms the same side loss.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{a5_fig4_integrated_comparison.png}
+\caption{\label{fig:compare}Integrated comparison at 300~s (\texttt{angstrom\_20261117-161210},
+step 23, 2108--3907~s). (a) Analytical $T(x,t)$ at T1--T5 from
+$\kappa=7.566\times10^{-5}~\mathrm{m^2/s}$, $\nu=1.912\times10^{-3}~\mathrm{s^{-1}}$ (all
+periods), and $m=4.95~\mathrm{m^{-1}}$ (mean profiles), with the measured T1 as boundary: theory
+only, then with the measured traces (aligned on the T1 phase), then residuals. (b) Our TEC--rod
+model with $\kappa,\nu$ from the other four periods only (\texttt{sim\_rod\_p300\_independent.csv}).
+(c) The course six-sensor simulator (\texttt{course\_sim\_rod.csv}).
+In (b) and (c) the boundary is shown first, the curves are aligned on the setpoint phase, and
+residuals or T1-normalized amplitudes are included.}
+\end{figure*}
 
 \paragraph*{Validity checks and retained sensors.}
 \emph{Transverse Biot:} $\Biperp=\nu d^2/(16\kappa)\le4\times10^{-4}$, $q'R\le0.13$, so the rod
@@ -323,36 +377,25 @@ the sensing element's place in it is unknown). The error is common to all period
 not average down; it shifts $\kappa$ by about 2\% ($\kappa\propto x^2$), so the
 combined value is $(7.57\pm0.17)\times10^{-5}~\mathrm{m^2/s}$, not $\pm0.09$.
 
-\begin{figure*}[t]
-\centering\includegraphics[width=0.78\textwidth]{a5_fig3_spatial_fits.png}
-\caption{\label{fig:spatial}Spatial fits. (a) Common-time-fit amplitudes, unwrapped phases,
-and means at T1--T5 (holes 1, 3, 5, 6, 7) for the five production intervals, with the model
-used and residuals; horizontal bars $\pm1.3$~mm. (b) $\kappa$ and $\nu$ against period with
-weighted means. Intervals in \texttt{intervals\_production.csv}
-(\texttt{angstrom\_20261117-132324}, steps 22--23; \texttt{-161210}, steps 23--25).}
-\end{figure*}
 
-\begin{figure*}[t]
-\centering\includegraphics[width=\textwidth]{a5_fig4_integrated_comparison.png}
-\caption{\label{fig:compare}Integrated comparison at 300~s (\texttt{angstrom\_20261117-161210},
-step 23, 2108--3907~s). (a) Analytical $T(x,t)$ at T1--T5 from
-$\kappa=7.566\times10^{-5}~\mathrm{m^2/s}$, $\nu=1.912\times10^{-3}~\mathrm{s^{-1}}$ (all
-periods), and $m=4.95~\mathrm{m^{-1}}$ (mean profiles), with the measured T1 as boundary: theory
-only, then with the measured traces (aligned on the T1 phase), then residuals. (b) Our TEC--rod
-model with $\kappa,\nu$ from the other four periods only (\texttt{sim\_rod\_p300\_independent.csv}).
-(c) The course six-sensor simulator (\texttt{course\_sim\_rod.csv}).
-In (b) and (c) the boundary is shown first, the curves are aligned on the setpoint phase, and
-residuals or T1-normalized amplitudes are included.}
-\end{figure*}
+
+
 
 %======================================================================
+
+
 \section{Q4: Theory, experiment, and simulation}\label{sec:q4}
 
 \paragraph*{Claim (Fig.~\ref{fig:compare}).}
+
+
+
 At the matched 300~s run (\path{angstrom_20261117-161210}, step 23, 2108--3907~s, 6 cycles),
 theory and our TEC--rod model reproduce the rod within 1.3\% and $0.6^\circ$ (T2 excepted); the
 course simulator differs in absolute amplitude because of where its loop is closed, not the rod
 equation (Table~\ref{tab:matched}).
+
+
 
 \begin{table}[t]
 \caption{\label{tab:matched}Matched 300~s run: amplitudes (\degC) and T1--T5 lag.}
@@ -413,8 +456,8 @@ Axial diffusion and side loss separate cleanly in the measured $T(x,t)$: diffusi
 and lag of the oscillation, side loss the mean profile and the small $q>q'$ split. One
 $\kappa=(7.57\pm0.17)\times10^{-5}~\mathrm{m^2/s}$ fits all five periods, and the oscillation's
 $\nu=(1.91\pm0.22)\times10^{-3}~\mathrm{s^{-1}}$ agrees with the independent mean profile
-($m=4.95$ against $\sqrt{\nu/\kappa}=5.03~\mathrm{m^{-1}}$). Theory, our TEC--rod model, and the course
-simulator agree with the rod once the boundary is matched. The limits are the $\pm1.3$~mm
+($m=4.95$ against $\sqrt{\nu/\kappa}=5.03~\mathrm{m^{-1}}$). Theory and both simulations (our TEC--rod
+model and the course simulator) agree with the rod once the boundary is matched. The limits are the $\pm1.3$~mm
 positions (2\% in $\kappa$), the 12\% precision of $\nu$, the insulated tip at long periods, and
 the T2 gain error. The discrepancy that matters is the 9\%
 excess of $k=\kappa\rho c$ over the handbook value, of which the positions explain only 2\%.

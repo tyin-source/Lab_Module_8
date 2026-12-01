@@ -397,8 +397,9 @@ Axial diffusion and side loss separate cleanly in the measured $T(x,t)$: diffusi
 decay and lag of the oscillation, side loss the mean profile and the small $q>q'$ split. One
 $\kappa=(7.57\pm0.17)\times10^{-5}\ \mathrm{m^2/s}$ fits all five periods, and the
 oscillation's $\nu=(1.91\pm0.22)\times10^{-3}\ \mathrm{s^{-1}}$ agrees with the independent
-mean profile ($m=4.95$ against $\sqrt{\nu/\kappa}=5.03\ \mathrm{m^{-1}}$). Theory, our TEC–rod
-model, and the course simulator agree with the rod once the boundary is matched. The limits are
+mean profile ($m=4.95$ against $\sqrt{\nu/\kappa}=5.03\ \mathrm{m^{-1}}$). Theory and both
+simulations (our TEC–rod model and the course simulator) agree with the rod once the boundary
+is matched. The limits are
 the $\pm1.3\ \mathrm{mm}$ positions ($2\%$ in $\kappa$), the $12\%$ precision of $\nu$, the
 insulated tip at long periods, and the T2 gain error. The discrepancy that matters
 is the $9\%$ excess of $k=\kappa\rho c$ over the handbook value, of which the positions explain
