@@ -22,6 +22,7 @@ heat loss ($\nu$). This repository extends the Module 7 rod instrument
 | `python/analysis/module_08_angstrom_fit.py` | S18.9–S18.10 and Stage 6: settling, per-sensor fits, $q$, $q'$, $\kappa$, $\nu$, model checks, mean profile, theory overlay, frequency consistency, characteristic-length plot |
 | `python/analysis/module_08_final_analysis.py` | Part II (C6/F1): Monte Carlo propagation (positions common to all periods, $L$, $d$, $\rho$, $c$, fit uncertainties) to $\kappa$, $\nu$, $k$, $h$; error budget; stationary vs periodic, $mL$, finite-length and transverse-Biot checks with the final parameters |
 | `docs/assessments/final_thermal_transport_analysis.md` | Final thermal-transport analysis (C6/F1 write-up); PDF built by `tools/make_final_pdf.py`; slides in `docs/assessments/f1_slides/` |
+| `data/history/` | Source files from Modules 4–7 behind the F1 instrument-history figure (copies; provenance and commits in its README) |
 | `python/analysis/module_08_analysis_selftest.py` | Runs both analysis scripts on synthetic data with known parameters |
 | `data/module_08/intervals_*.csv` | The analysis intervals (file, step, times) behind each result and figure |
 | `data/module_08/` | Raw runs; the record format is in its README |
@@ -95,9 +96,11 @@ python tools/make_a5_figures.py     # A5 figure groups (docs/figures/module_08/a
 python tools/make_a5_pdf.py         # A5 markdown source -> docs/assessments/a5_angstrom.pdf
 (cd docs/assessments/a5_latex && pdflatex A5_Yin.tex && pdflatex A5_Yin.tex)   # submitted A5 (REVTeX)
 python python/analysis/module_08_final_analysis.py   # Part II: k, h, Monte Carlo uncertainty, checks (~75 s, seed 39)
-python tools/make_final_figures.py    # F1 figures: instrument chain, production record
+python tools/make_history_figure.py   # F1 figure: Modules 4-7 (data/history/, copied from those repositories)
+python tools/make_final_figures.py    # F1 figures: instrument chain, labelled photo, production record
 python tools/make_final_pdf.py       # F1 write-up PDF from docs/assessments/final_thermal_transport_analysis.md
 (cd docs/assessments/f1_slides && xelatex F1_slides.tex && xelatex F1_slides.tex)   # F1 slides
+python tools/finalize_f1.py --repo <repository URL> --commit <frozen full hash>   # fill in the frozen commit, build F1_Yin_writeup.pdf and F1_Yin_slides.pdf
 python tools/make_a5_pdf.py         # A5 LaTeX + PDF from docs/assessments/a5_angstrom_derivation_plan.md (pandoc + XeLaTeX)
 ```
 

@@ -10,8 +10,8 @@ q (per period),20.93 / 14.86 / 12.29 / 10.80 / 9.82,0.38 / 0.25 / 0.21 / 0.20 / 
 q' (per period),19.88 / 13.94 / 11.32 / 9.61 / 8.40,0.36 / 0.23 / 0.19 / 0.17 / 0.16,1/m,angstrom_production.csv (qp_used)
 Thermal diffusivity kappa,7.504,0.314,1e-5 m^2/s,"omega / (2 q q'), five periods, Monte Carlo"
 Side-loss rate nu,1.99,0.07,1e-3 1/s,"kappa (q^2 - q'^2), five periods, Monte Carlo"
-Density rho,2700,10,kg/m^3,6061: 2.70 g/cm^3 (ASM Handbook Vol. 2); +-10 for alloy range
-Specific heat c,896,10,J/(kg K),6061: 896 J/(kg K) at 25 C (ASM Handbook Vol. 2); +-10 covers 25-40 C
+Density rho,2700,10,kg/m^3,6061-T6: 2.70 g/cm^3 (ASM/Aluminum Association typical); +-10 for alloy range
+Specific heat c,896,10,J/(kg K),6061: 0.896 J/(g C) (ASM/AA typical); +-10 covers 25-40 C
 Thermal conductivity k = kappa rho c,182,8,W/(m K),Monte Carlo
 Heat-transfer coefficient h = nu rho c A / P,15.3,0.6,W/(m^2 K),Monte Carlo
 Stationary decay m (mean profiles),4.950,0.031,1/m,finite insulated-tip fit of the means

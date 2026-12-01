@@ -1,4 +1,5 @@
-% F1 slides, Team TEC 10. Build (from this folder): xelatex F1_slides.tex (twice)
+% F1 slides, Tianren Yin (Team TEC 10). Build (from this folder): xelatex F1_slides.tex (twice)
+% REPO_TEX, FROZEN_FULL, FROZEN_SHORT are filled in by tools/finalize_f1.py
 \documentclass[aspectratio=169,10pt]{beamer}
 \usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
 \usepackage{fontspec}
@@ -8,17 +9,18 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \graphicspath{{../../figures/module_08/}}
-\newcommand{\commit}{4736100d92d505e557c65bd21268e4b7cb837c49}
-\newcommand{\shortcommit}{4736100}
+\newcommand{\commit}{FROZEN_FULL}
+\newcommand{\shortcommit}{FROZEN_SHORT}
+\newcommand{\repo}{REPO_TEX}
 \newcommand{\WmK}{\mathrm{W\,m^{-1}K^{-1}}}
 \newcommand{\WmmK}{\mathrm{W\,m^{-2}K^{-1}}}
 \setbeamerfont{footnote}{size=\tiny}
-\setbeamertemplate{frame footer}{Team TEC 10 \textbullet\ github.com/tyin-source/Lab\_Module\_8 @ \shortcommit}
+\setbeamertemplate{frame footer}{T. Yin, Team TEC 10 \textbullet\ \repo\ @ \shortcommit}
 \metroset{sectionpage=none}
 
-\title{Heat conduction in an aluminum rod, measured with a thermal wave}
-\subtitle{Phys 39 Module 8 final: conductivity $k$ and side loss $h$}
-\author{Team TEC 10: Tianren Yin, PARTNER\_NAME}
+\title{Heat conduction in an aluminum rod,\\ measured with a thermal wave}
+\subtitle{Phys 39 final: conductivity $k$ and side loss $h$}
+\author{Tianren Yin \quad (Team TEC 10)}
 \date{2 December 2026 \quad\textbullet\quad frozen commit \texttt{\shortcommit}}
 
 \begin{document}
@@ -28,25 +30,21 @@
 % ---------------------------------------------------------------- 1
 \begin{frame}{The question and the answer}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      Drive the base of a 6061 Al rod with a temperature wave and watch it travel:
-      \begin{itemize}
-        \item it \alert{shrinks} with distance (conduction + side loss)
-        \item it \alert{lags} with distance (conduction)
-      \end{itemize}
-      Amplitude decay $q$ and phase slope $q'$ separate the two processes.
-      \vspace{0.6em}
-
-      Five periods, 100--500 s; five sensors over 10.2 cm.
+    \begin{column}{0.50\textwidth}
+      \includegraphics[height=0.52\textheight]{final/final_apparatus_photo.png}\\[0.1em]
+      \footnotesize Drive the base of a vertical 6061-T6 rod with a temperature wave: it \alert{shrinks}
+      and \alert{lags} with distance. Amplitude decay $q$ and phase slope $q'$ separate conduction
+      from side loss. Five periods, 100--500 s; five sensors over 10.2 cm.\\
+      \tiny Photo: Module 7 layout; Module 8 moved T2--T5 to holes 3, 5, 6, 7.
     \end{column}
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.46\textwidth}
       \begin{block}{Results (Monte Carlo, $1\sigma$)}
         \small
         \begin{tabular}{@{}ll@{}}
           $\kappa$ & $(7.50\pm0.31)\times10^{-5}~\mathrm{m^2/s}$\\
           $\nu$ & $(1.99\pm0.07)\times10^{-3}~\mathrm{s^{-1}}$\\[0.3em]
           $k$ & $\mathbf{182\pm8}~\WmK$\\
-          & 6061-T6: 167, 6061-O: 180\\[0.3em]
+          & 6061-T6 typical: 167\\[0.3em]
           $h$ & $\mathbf{15.3\pm0.6}~\WmmK$\\
           & stationary profile: $14.1\pm0.6$
         \end{tabular}
@@ -56,21 +54,41 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 2
-\begin{frame}{1. The instrument creates a measurable boundary condition}
+\begin{frame}{1. The instrument makes a measurable boundary condition}
   \centering
-  \includegraphics[width=0.80\textwidth]{final/final_apparatus_chain.png}\\[-0.2em]
-  \small Thermistor: $R=V_\mathrm{div}\to T$ via the $\beta$ equation; 500 ADC samples per 1 s record;
-  the Arduino timestamps setpoint, PWM, and all six temperatures on one clock.
+  \includegraphics[width=0.84\textwidth]{final/final_apparatus_chain.png}\\[0.1em]
+  \footnotesize Built over Modules 1--7; one clock for setpoint, PWM, and all six temperatures; $\pm0.01$--$0.02$ °C noise per 1 s record.
 \end{frame}
 
 % ---------------------------------------------------------------- 3
+\begin{frame}{1. Built step by step: Modules 1--7}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\textwidth]{final/final_instrument_history.png}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item[1--3] ADC + averaging, thermistor ($B$ = 4540 K), H-bridge, TEC, first GUI
+        \item[4] open loop: $\chi_H$ = 0.485, $\chi_C$ = 0.172 °C/PWM; heating 2.8$\times$ cooling (Joule heat)
+        \item[5] P only: droop $\propto 1/(1+\chi K_p)$
+        \item[6] PI removes the droop; $\tau$ = 70 s lumped model
+        \item[7] rod + stationary fin: $m$ = 4.90 m$^{-1}$, $mL$ = 1.32
+      \end{itemize}
+      \alert{A stationary profile gives only $m^2=hP/kA$: it cannot separate $k$ from $h$.}
+      $\Rightarrow$ Module 8 uses a wave.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
 \begin{frame}{1. Control: why high-gain PI, and why the boundary is T1}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
       \includegraphics[width=\textwidth]{control_s18_3_7_comparison_groups.png}
     \end{column}
     \begin{column}{0.42\textwidth}
-      \small
+      \footnotesize
       \begin{itemize}
         \item Raw PWM: no temperature target; distorted (heating $\approx2.8\times$ cooling)
         \item Feedforward: ratio 0.20, lag 77°; P: $-5$ °C offset
@@ -83,7 +101,7 @@
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 4
+% ---------------------------------------------------------------- 5
 \begin{frame}{The data: six temperatures, five forcing periods}
   \centering
   \includegraphics[width=\textwidth]{final/final_production_record.png}\\
@@ -91,7 +109,7 @@
   Fit only settled intervals (one-cycle fits agree within $3\sigma$): 5--13 cycles per period.
 \end{frame}
 
-% ---------------------------------------------------------------- 5
+% ---------------------------------------------------------------- 6
 \begin{frame}{2. Energy conservation + Fourier's law $\Rightarrow$ the rod model}
   \small
   Slice $dx$, area $A=\pi d^2/4$, perimeter $P=\pi d$; Fourier $\;\dot Q=-kA\,\partial_xT$; Newton $\;hP\,dx\,(T-T_\infty)$:
@@ -116,7 +134,7 @@
   \alert{No loss $\Rightarrow q=q'$.} The product of the slopes gives diffusion, their difference gives the side loss.
 \end{frame}
 
-% ---------------------------------------------------------------- 6
+% ---------------------------------------------------------------- 7
 \begin{frame}{3. From temperatures to $q$ and $q'$ (300 s)}
   \begin{columns}[T]
     \begin{column}{0.60\textwidth}
@@ -126,17 +144,17 @@
       \small
       \begin{enumerate}
         \item Common-time fit per sensor:\\ $T_i=a_i+B_i\cos(\omega t+\phi_i)$
-        \item Unwrap $\phi$ along $x$ (lag $=\phi_\mathrm{T1}-\phi_i$, $\le0.6$ rad between neighbours)
+        \item Unwrap $\phi$ along $x$ (lag $=\phi_\mathrm{T1}-\phi_i$, $\le0.52$ rad between neighbours)
         \item Slopes: $\ln B$ vs $x\to -q$,\\ $\phi$ vs $x\to -q'$
         \item From 200 s on, the wave reaches the tip: fit the finite-rod form
       \end{enumerate}
       $q=12.29\pm0.21$, $q'=11.32\pm0.19~\mathrm{m^{-1}}$\\
-      residuals $\le0.1$ °C
+      fit residuals $\le0.07$ °C RMS
     \end{column}
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 7
+% ---------------------------------------------------------------- 8
 \begin{frame}{3. All five periods: one diffusivity}
   \begin{columns}[T]
     \begin{column}{0.56\textwidth}
@@ -159,13 +177,13 @@
       \begin{itemize}
         \item $\kappa$ independent of period ($\chi^2=2.5$, 4 dof)
         \item $q-q'$ grows with period: loss matters more for slow waves
-        \item $\nu$ higher at 100--200 s ($\chi^2=18$): counted in the uncertainty
+        \item $\nu$ higher at 100--200 s ($\chi^2=18$): there $q\approx q'$, so 1 s of probe lag moves $\nu$ by $\sim$50\,\%; counted in the uncertainty
       \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 8
+% ---------------------------------------------------------------- 9
 \begin{frame}{4. From the slopes to $k$ and $h$}
   \begin{columns}[T]
     \begin{column}{0.55\textwidth}
@@ -175,7 +193,7 @@
       \footnotesize
       $\mathrm{m^2s^{-1}\cdot kg\,m^{-3}\cdot J\,kg^{-1}K^{-1}=W\,m^{-1}K^{-1}}$;\quad
       $\mathrm{s^{-1}\cdot J\,m^{-3}K^{-1}\cdot m=W\,m^{-2}K^{-1}}$\\[0.4em]
-      $\rho=2700\pm10$ kg/m$^3$, $c=896\pm10$ J/(kg K) (ASM), $d=12.70\pm0.02$ mm\\[0.6em]
+      6061-T6: $\rho=2700\pm10$ kg/m$^3$, $c=896\pm10$ J/(kg K); $d=12.70\pm0.02$ mm\\[0.6em]
       \includegraphics[width=\textwidth]{final_k_h_mc.png}
     \end{column}
     \begin{column}{0.43\textwidth}
@@ -198,45 +216,44 @@
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 9
+% ---------------------------------------------------------------- 10
 \begin{frame}{5. Does the model reproduce the rod? (300 s)}
   \centering
-  \includegraphics[width=0.92\textwidth]{a5/a5_fig4_integrated_comparison.png}\\
-  \small
-  (a) Analytical $T(x,t)$ from measured T1: T3--T5 within 1\,\% and 0.4°, residuals $\le0.06$ °C RMS, no structure at $\omega$.
+  \includegraphics[width=0.84\textwidth]{a5/a5_fig4_integrated_comparison.png}\\
+  \footnotesize
+  (a) Analytical $T(x,t)$ from measured T1: T3--T5 within 1\,\% and 0.4°, residuals 0.05--0.06 °C RMS, no structure at $\omega$ (T2: $-2$\,\% gain error).
   (b) Numerical model with $\kappa,\nu$ from the \emph{other four} periods: within 1.3\,\% and 0.2°.
   (c) Course simulator agrees after normalizing to T1 (it closes the loop on the rod end).
 \end{frame}
 
-% ---------------------------------------------------------------- 10
-\begin{frame}{5. Validity checks and systematic errors}
+% ---------------------------------------------------------------- 11
+\begin{frame}{5. Is $h$ reasonable? Validity checks}
   \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \footnotesize
-      \textbf{Final-parameter checks}
-      \begin{itemize}
-        \item Stationary mean profile: $m=4.95\pm0.03$ vs $\sqrt{\nu/\kappa}=5.15\pm0.15~\mathrm{m^{-1}}$ $\Rightarrow h_\mathrm{stat}=14.1\pm0.6$
-        \item $mL=1.33$: finite (cosh) mean at every period
-        \item Tip correction at T5, 500 s: 3.8\,\% $>$ uncertainty $\Rightarrow$ finite fit from 200 s
-        \item $\mathrm{Bi}_\perp=hd/4k=2.7\times10^{-4}$, $q'R\le0.13$: one-dimensional
-      \end{itemize}
-    \end{column}
     \begin{column}{0.50\textwidth}
       \footnotesize
-      \textbf{Systematics (direction)}
+      \textbf{$h$ for the vertical rod}
       \begin{itemize}
-        \item Positions $\pm1.3$ mm: $k$ $\pm4$\,\%, scale error $\lambda\Rightarrow k\propto\lambda^2$
-        \item T2 gain $-2$\,\% (follows the probe): $\kappa$ $-0.5$\,\%, $\nu$ $+5$\,\% if removed
-        \item Ignoring the tip: $\kappa$ $-5$\,\%, $\nu$ $+10$\,\% at 500 s
-        \item Nonuniform $h$ (hotter base): raises $\nu$ at short periods
-        \item Room drift 0.1 °C/h: none on $q,q'$
-        \item Temper of 6061: $k$ from 154 (T4) to 180 (O)
+        \item Still air: natural convection 3.5 (flat plate) to 6.0 (cylinder on $d$), radiation 0.3 (bare Al) to 5.5 (tape) $\Rightarrow$ \textbf{4--9} $\WmmK$
+        \item Measured 15.3 (wave) and 14.1 (stationary), independently
+        \item Difference = cross flow of 0.16--0.25 m/s (Churchill--Bernstein): fans of the heat exchanger below the rod, room air
+        \item $\Rightarrow$ $h$ is an effective coefficient for the lab, not a still-air property
       \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \textbf{Model checks (final parameters)}
+      \begin{itemize}
+        \item $m=4.95\pm0.03$ (mean profile) vs $\sqrt{\nu/\kappa}=5.15\pm0.15~\mathrm{m^{-1}}$; Module 7: 4.90
+        \item $mL=1.33$: finite (cosh) mean at every period
+        \item Tip correction at T5, 500 s: 3.8\,\% $\Rightarrow$ finite fit from 200 s
+        \item $\mathrm{Bi}_\perp=hd/4k=2.7\times10^{-4}$, $q'R\le0.13$: one-dimensional
+      \end{itemize}
+      \textbf{Systematics}: positions ($k\propto\lambda^2$), probe time constants (15 s; cancel if equal), T2 gain, tip, nonuniform $h$, temper
     \end{column}
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------- 11
+% ---------------------------------------------------------------- 12
 \begin{frame}{Conclusion: credible, limited by the sensor positions}
   \begin{columns}[T]
     \begin{column}{0.50\textwidth}
@@ -244,23 +261,23 @@
         \small
         \begin{itemize}
           \item One $\kappa$ fits five periods (factor 5 in $\omega$)
-          \item Stationary and periodic side loss agree
+          \item Stationary and periodic side loss agree (and Module 7)
           \item Model from measured T1 reproduces T1--T5 to 0.06 °C
-          \item $k=182\pm8~\WmK$: 6061 range; $h=15.3\pm0.6~\WmmK$: natural convection + radiation with drafts (still air: 7--12)
+          \item $\mathrm{Bi}_\perp = 3\times10^{-4}$; tip handled explicitly
         \end{itemize}
       \end{block}
     \end{column}
     \begin{column}{0.47\textwidth}
       \begin{alertblock}{Limits}
-        \small $k$: positions (4.2\,\%), not temperatures (0.2\,\%). $h$ is an average over 10 cm; $\nu$ varies with period. $k$ is $1.8\sigma$ above T6.
+        \small $k=182\pm8~\WmK$: 1.8$\sigma$ above 6061-T6 (167); set by the positions (4.2\,\%), not the temperatures (0.2\,\%). $h$ includes air motion and tape.
       \end{alertblock}
       \begin{block}{Next}
-        \small Measure the rod's temper independently (eddy-current conductivity: T6 $\approx43$, O $\approx47$\,\% IACS $\to k$ by Wiedemann--Franz). T6 $\Rightarrow$ method bias: re-drill and measure bead positions.
+        \small Measure where each bead sits (potted probes, known depth). If $k$ is still high: eddy-current check of the temper (T6 $\approx$ 43, O $\approx$ 47\,\% IACS).
       \end{block}
     \end{column}
   \end{columns}
   \vfill
-  \centering\footnotesize Write-up, data, code: \texttt{github.com/tyin-source/Lab\_Module\_8}, commit \texttt{\commit}
+  \centering\footnotesize Write-up, data, code: \texttt{\repo}, commit \texttt{\commit}
 \end{frame}
 
 % ================================================================ backup
@@ -303,10 +320,10 @@
     periods $\tau$ & 100, 200, 300, 400, 500 s & exact & Arduino clock\\
     positions T1--T5 & 0, 2.4, 5.0, 7.6, 10.2 cm & 0.13 cm each & Module 7 hole map\\
     $L$ (first hole to tip) & 26.90 cm & 0.05 cm & Module 7\\
-    $d$; $A$; $P$ & 12.70 mm; 126.7 mm$^2$; 39.90 mm & 0.02 mm; 0.4; 0.06 & caliper\\
+    $d$; $A$; $P$ & 12.70 mm; 126.7 mm$^2$; 39.90 mm & 0.02 mm; 0.4; 0.06 & calipers\\
     $\kappa$ & $7.50\times10^{-5}$ m$^2$/s & 0.31 & Monte Carlo\\
     $\nu$ & $1.99\times10^{-3}$ s$^{-1}$ & 0.07 & Monte Carlo\\
-    $\rho$; $c$ & 2700 kg/m$^3$; 896 J/(kg K) & 10; 10 & ASM Handbook Vol.\ 2\\
+    $\rho$; $c$ & 2700 kg/m$^3$; 896 J/(kg K) & 10; 10 & 6061-T6 (AA/ASM typical)\\
     $k$ & 182 W/(m K) & 8 & Monte Carlo\\
     $h$ & 15.3 W/(m$^2$ K) & 0.6 & Monte Carlo\\
     $m$ (mean profiles) & 4.950 m$^{-1}$ & 0.031 & finite fin fit\\
@@ -319,12 +336,25 @@
 \begin{frame}{Backup: hardware and software details}
   \small
   \begin{itemize}
-    \item Thermistors: NTC, $R_0=100$ k$\Omega$ at 25 °C, $\beta=4540$ K, 100 k$\Omega$ divider, $T^{-1}=T_0^{-1}+\beta^{-1}\ln(R/R_0)$
-    \item ADC: 10 bit; 500 samples per channel every 2 ms, averaged to one record per second
-    \item H-bridge: pins 9/10, only one side active; sign of $u$ selects heating or cooling
+    \item Thermistors: TDK B57861S0104F040, $R_{25}=100$ k$\Omega\pm1$\,\%, $B_{25/100}=4540$ K, 2.41 mm bead, $\tau\approx15$ s (still air); $T^{-1}=T_0^{-1}+\beta^{-1}\ln(R/R_0)$
+    \item ADC: 10 bit, 4.88 mV/count; 500 readings per channel averaged into one record per second
+    \item Channels agree within 0.94 °C in still air (Module 7); offsets cancel in amplitude and phase
+    \item H-bridge: BTS7960, pins 9/10 at 490 Hz, one side active; 12 V, 10 A limit; Laird CP14-127-045 TEC
     \item PI: $u=K_pe+K_i\sum e\,\Delta t$, conditional integration (anti-windup), cooling scaled by $r=2.82$, clamp $\pm255$
-    \item Safety: TEC $\le60$ °C, T1 $\le56$ °C, heartbeat timeout 3 s, hardware thermal switch $\approx70$ °C
-    \item GUI (PySide6): sends settings/heartbeat, plots, saves CSV + metadata; schedules run each period until the live settling test passes
+    \item Safety: TEC $\le60$ °C, T1 $\le56$ °C, heartbeat timeout 3 s, thermal switch $\approx70$ °C
+    \item GUI (PySide6): settings/heartbeat, live plots, CSV + metadata; the schedule moves on when the live settling test passes
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup: expected $h$ for the vertical rod}
+  \small
+  Air near 300 K: $\nu_a=1.59\times10^{-5}$ m$^2$/s, $\alpha=2.25\times10^{-5}$ m$^2$/s, $k_a=0.0263$ W/(m K), Pr = 0.707; rod-averaged excess $\approx9$ K.
+  \begin{itemize}
+    \item Vertical flat plate, height 28.7 cm: $\mathrm{Ra}_H=1.9\times10^7$, Churchill--Chu $\Rightarrow h=3.5~\WmmK$ (lower bound: a slender rod's curvature raises $h$)
+    \item Cylinder on the diameter: $\mathrm{Ra}_d=1.7\times10^3$ $\Rightarrow h=6.0~\WmmK$
+    \item Radiation $4\varepsilon\sigma\bar T^3$: 0.3 ($\varepsilon$ = 0.05, bare Al) to 5.5 ($\varepsilon$ = 0.9, painter's tape)
+    \item Still air: 4--9 $\WmmK$ (course planning value: 10)
+    \item Cross flow (Churchill--Bernstein): $U$ = 0.16--0.25 m/s gives the measured 15
   \end{itemize}
 \end{frame}
 

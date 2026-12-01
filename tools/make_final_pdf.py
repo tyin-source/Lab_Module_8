@@ -19,9 +19,11 @@ SRC = REPO / "docs" / "assessments" / "final_thermal_transport_analysis.md"
 OUT_DIR = SRC.parent
 TEX = OUT_DIR / "final_thermal_transport_analysis.tex"
 
-WIDTHS = {"final_apparatus_chain.png": "92%", "final_production_record.png": "100%",
-          "angstrom_p300_fits.png": "68%", "a5_fig3_spatial_fits.png": "80%",
-          "final_k_h_mc.png": "82%", "a5_fig4_integrated_comparison.png": "100%"}
+WIDTHS = {"final_apparatus_chain.png": "95%", "final_apparatus_photo.png": "62%",
+          "final_instrument_history.png": "88%", "control_s18_3_7_comparison_groups.png": "66%",
+          "final_production_record.png": "100%", "angstrom_p300_fits.png": "68%",
+          "a5_fig3_spatial_fits.png": "80%", "final_k_h_mc.png": "82%",
+          "a5_fig4_integrated_comparison.png": "100%"}
 
 HEADER = r"""
 \usepackage{etoolbox}
@@ -34,7 +36,7 @@ HEADER = r"""
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\footnotesize Team TEC 10 -- final thermal-transport analysis}
+\fancyfoot[L]{\footnotesize T. Yin (TEC 10) -- final thermal-transport analysis}
 \fancyfoot[R]{\footnotesize \thepage}
 """
 

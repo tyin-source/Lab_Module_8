@@ -50,13 +50,17 @@ ANALYSIS = al.REPO_ROOT / "data" / "module_08" / "analysis"
 FIGS = al.REPO_ROOT / "docs" / "figures" / "module_08"
 
 # Material and geometry inputs (value, standard uncertainty, unit, source)
-RHO = (2700.0, 10.0, "kg/m^3", "6061: 2.70 g/cm^3 (ASM Handbook Vol. 2); +-10 for alloy range")
-C_P = (896.0, 10.0, "J/(kg K)", "6061: 896 J/(kg K) at 25 C (ASM Handbook Vol. 2); +-10 covers 25-40 C")
+RHO = (2700.0, 10.0, "kg/m^3", "6061-T6: 2.70 g/cm^3 (ASM/Aluminum Association typical); +-10 for alloy range")
+C_P = (896.0, 10.0, "J/(kg K)", "6061: 0.896 J/(g C) (ASM/AA typical); +-10 covers 25-40 C")
 D_ROD = (12.70e-3, 0.02e-3, "m", "caliper, Module 7")
 L_ROD = (26.90e-2, 0.05e-2, "m", "first hole to tip, Module 7")
 SIGMA_X = 1.3e-3      # m, half the 2.5 mm hole diameter (probe position inside the hole)
 # Accepted conductivity of 6061 by temper (ASM Handbook Vol. 2; MatWeb)
-K_ACCEPTED = {"6061-T6": 167.0, "6061-T4": 154.0, "6061-O": 180.0}
+# The course handout specifies 6061-T6. Typical values at 77 F (Aluminum Association / ASM data,
+# also Kaiser and Protolabs sheets): T6 167, T451 154, O (annealed) 180 W/(m K).
+K_ACCEPTED = {"6061-T6": 167.0, "6061-T451": 154.0, "6061-O": 180.0}
+ROD_HEIGHT = 0.2866          # m, overall rod length; the rod stands vertically on the TEC
+THETA_MEAN = 9.0             # K, rod-averaged excess temperature, theta0 tanh(mL)/(mL) with theta0 = 13 K
 
 
 def load():
@@ -163,17 +167,43 @@ def summary(a):
     return float(np.mean(a)), float(np.std(a)), float(med), float(lo), float(hi)
 
 
-def natural_convection_h(d, T_s, T_inf, eps):
-    """Churchill-Chu horizontal cylinder plus linearized radiation, air near 30 C."""
-    Tf = 0.5 * (T_s + T_inf) + 273.15
-    beta = 1 / Tf
-    nu_air, alpha_air, k_air, Pr = 1.60e-5, 2.26e-5, 0.0263, 0.71
-    Ra = 9.81 * beta * (T_s - T_inf) * d**3 / (nu_air * alpha_air)
-    Nu = (0.60 + 0.387 * Ra ** (1 / 6) / (1 + (0.559 / Pr) ** (9 / 16)) ** (8 / 27)) ** 2
-    h_conv = Nu * k_air / d
-    Ts, Ti = T_s + 273.15, T_inf + 273.15
-    h_rad = eps * 5.670e-8 * (Ts**2 + Ti**2) * (Ts + Ti)
-    return h_conv, h_rad, Ra
+AIR = dict(nu=1.589e-5, alpha=2.25e-5, k=0.0263, Pr=0.707)   # air near 300 K (Incropera Table A.4)
+SIGMA_SB = 5.670e-8
+
+
+def still_air_h(d, height, dT, T_inf):
+    """Expected h for the vertical rod in still air: natural convection bracketed by the
+    vertical flat plate of the rod's height (Churchill-Chu; a lower bound, because the transverse
+    curvature of a slender rod raises h) and the Churchill-Chu cylinder correlation on the
+    diameter (curvature-dominated upper estimate); radiation for bare aluminum (emissivity 0.05)
+    and for painter's tape (0.9)."""
+    beta = 1 / (T_inf + dT / 2 + 273.15)
+    nu, al_, ka, Pr = AIR["nu"], AIR["alpha"], AIR["k"], AIR["Pr"]
+    Ra_H = 9.81 * beta * dT * height**3 / (nu * al_)
+    Nu_plate = (0.825 + 0.387 * Ra_H ** (1 / 6) / (1 + (0.492 / Pr) ** (9 / 16)) ** (8 / 27)) ** 2
+    Ra_d = 9.81 * beta * dT * d**3 / (nu * al_)
+    Nu_cyl = (0.60 + 0.387 * Ra_d ** (1 / 6) / (1 + (0.559 / Pr) ** (9 / 16)) ** (8 / 27)) ** 2
+    Ts, Ti = T_inf + dT + 273.15, T_inf + 273.15
+    h_rad = lambda eps: eps * SIGMA_SB * (Ts**2 + Ti**2) * (Ts + Ti)  # noqa: E731
+    return dict(Ra_H=Ra_H, Ra_d=Ra_d, h_plate=Nu_plate * ka / height, h_cyl=Nu_cyl * ka / d,
+                h_rad_bare=h_rad(0.05), h_rad_tape=h_rad(0.9), h_rad=h_rad)
+
+
+def forced_h(U, d):
+    """Churchill-Bernstein, cylinder in cross flow."""
+    nu, ka, Pr = AIR["nu"], AIR["k"], AIR["Pr"]
+    Re = U * d / nu
+    Nu = 0.3 + (0.62 * Re**0.5 * Pr ** (1 / 3) / (1 + (0.4 / Pr) ** (2 / 3)) ** 0.25
+                * (1 + (Re / 282000) ** (5 / 8)) ** 0.8)
+    return Nu * ka / d
+
+
+def air_speed_for(h_conv, d):
+    lo, hi = 1e-4, 5.0
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if forced_h(mid, d) < h_conv else (lo, mid)
+    return 0.5 * (lo + hi)
 
 
 def main(argv=None):
@@ -240,16 +270,24 @@ def main(argv=None):
     q5, qp5 = al.q_qprime(kappa, nu, worst["omega"])
     x5 = worst["x"][-1]
     corr5 = abs(al.finite_complex_correction(x5, q5, qp5, L))
-    h_nat, h_rad1, Ra = natural_convection_h(d, 34.0, 22.8, 0.1)
-    _, h_rad9, _ = natural_convection_h(d, 34.0, 22.8, 0.9)
+    sa = still_air_h(d, ROD_HEIGHT, THETA_MEAN, 22.8)
+    eps_lo, eps_hi = 0.05, 0.5           # bare rod; tape over about half the instrumented section
+    still_lo = sa["h_plate"] + sa["h_rad"](eps_lo)
+    still_hi = sa["h_cyl"] + sa["h_rad"](eps_hi)
+    U_lo = air_speed_for(h - sa["h_rad"](eps_hi), d)
+    U_hi = air_speed_for(h - sa["h_rad"](eps_lo), d)
     print(f"\nStationary m (weighted over 5 periods) = {m_w:.3f} +- {s_m_w:.3f} 1/m; "
           f"sqrt(nu/kappa) = {m_osc:.3f} +- {s_m_osc:.3f} 1/m "
           f"({abs(m_w - m_osc) / math.hypot(s_m_w, s_m_osc):.1f} sigma)")
     print(f"h from the stationary profile, m^2 k d / 4 = {h_stat:.1f} +- {s_h_stat:.1f} W/(m^2 K)")
     print(f"mL = {mL:.2f}; Bi_perp = h d / (4 k) = {bi:.2e}; finite-length correction at T5 "
           f"({100 * x5:.1f} cm, {worst['period']:.0f} s) = {100 * corr5:.1f} %")
-    print(f"Expected h (natural convection, Churchill-Chu, Ra = {Ra:.0f}): {h_nat:.1f} W/(m^2 K); "
-          f"radiation {h_rad1:.1f} (eps 0.1) to {h_rad9:.1f} (eps 0.9)")
+    print(f"Still air, vertical rod (dT = {THETA_MEAN:g} K): natural convection {sa['h_plate']:.1f} "
+          f"(flat plate, Ra_H = {sa['Ra_H']:.2g}) to {sa['h_cyl']:.1f} W/(m^2 K) (cylinder on d, Ra_d = "
+          f"{sa['Ra_d']:.0f}); radiation {sa['h_rad_bare']:.2f} (bare Al, eps 0.05) to "
+          f"{sa['h_rad_tape']:.1f} (tape, eps 0.9); total {still_lo:.1f}-{still_hi:.1f} W/(m^2 K)")
+    print(f"Cross-flow air speed that gives the measured h (Churchill-Bernstein): "
+          f"{U_lo:.2f}-{U_hi:.2f} m/s")
     for temper, kv in K_ACCEPTED.items():
         print(f"k / k({temper}) - 1 = {100 * (k / kv - 1):+.1f} %  ({(k - kv) / s_k:+.1f} sigma)")
 
@@ -297,8 +335,8 @@ def main(argv=None):
     ax.set_title(f"k = {k:.0f} $\\pm$ {s_k:.0f} W/(m K)", fontsize=9, loc="left")
     ax = axes[1]
     ax.hist(full["h"], bins=50, color="#1baf7a", alpha=0.75)
-    ax.axvspan(h_nat + h_rad1, h_nat + h_rad9, color=al.GRID, alpha=0.8, lw=0,
-               label="natural convection + radiation\n($\\varepsilon$ 0.1-0.9)")
+    ax.axvspan(still_lo, still_hi, color=al.GRID, alpha=0.8, lw=0,
+               label="still air: natural convection\n+ radiation (vertical rod)")
     ax.axvline(h_stat, color=al.INK_2, ls="--", lw=1.2, label="from the stationary profile")
     ax.set_xlabel("h (W m$^{-2}$ K$^{-1}$)", fontsize=9)
     ax.set_title(f"h = {h:.1f} $\\pm$ {s_h:.1f} W/(m$^2$ K)", fontsize=9, loc="left")
