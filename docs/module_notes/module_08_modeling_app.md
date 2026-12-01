@@ -89,5 +89,3 @@ Claude Code wrote:
 - the analysis library, both scripts, and the synthetic-data self-test;
 - the numerical TEC–rod model and its calibration (`module_08_simulation.py`).
 
-See the README's AI use note. The team checked the outputs against the raw data and
-the course equations.
