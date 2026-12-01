@@ -564,7 +564,6 @@ def plot_matched_theory(r, st, t_inf, comb, m_mean, fig_dir, name):
         pred = mean + base.amp * abs(A) * np.cos(w * t + base.phase + np.angle(A))
         col = al.SENSOR_COLORS[c]
         lag = -np.angle(A)
-        lab = f"{SENSOR_LABELS[c]} x = {100 * x:.1f} cm: lag {lag:.2f} rad = {lag / w:.0f} s"
         axes[0].plot(t[m], pred[m], color=col, lw=1.3, label=SENSOR_LABELS[c])
         axes[1].plot(t[m], dd[c][m], color=col, lw=0, marker=".", ms=1.5, alpha=0.5)
         axes[1].plot(t[m], pred[m], color=col, lw=1.0)

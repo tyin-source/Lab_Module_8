@@ -13,9 +13,9 @@
 \newcommand{\lmean}{\ell_{\mathrm{mean}}}
 \newcommand{\lamp}{\ell_{\mathrm{amp}}}
 \newcommand{\lphase}{\ell_{\mathrm{phase}}}
-\urldef{\repourl}\url{https://github.com/tyin-source/__Lab_Module_8__}
-\newcommand{\commit}{4c74a25ee50b420947a28c7822cb6dbed5032f47}
-\newcommand{\shortcommit}{4c74a25}
+\urldef{\repourl}\url{https://github.com/tyin-source/Lab_Module_8}
+\newcommand{\commit}{0a1c1bec4a4ba49611920dac58a0a2c0bed5d165}
+\newcommand{\shortcommit}{0a1c1be}
 \graphicspath{{../../figures/module_08/a5/}}
 
 \begin{document}
@@ -49,14 +49,14 @@ Assignment A5 (individual). Repository: \repourl; Git commit \texttt{\commit}.
 
 \begin{enumerate}
 \item \textbf{S18 record.} The team evidence table is in
-\href{https://github.com/tyin-source/__Lab_Module_8__/blob/\shortcommit/docs/module_notes/module_08_angstrom.md\#4-s18-evidence-table}{\path{docs/module_notes/module_08_angstrom.md} \S4},
+\href{https://github.com/tyin-source/Lab_Module_8/blob/\shortcommit/docs/module_notes/module_08_angstrom.md\#4-s18-evidence-table}{\path{docs/module_notes/module_08_angstrom.md} \S4},
 one row per step S18.1--S18.10. Example (S18.9): \path{angstrom_20261117-132324.csv},
 step 22 (100~s pilot, PI 30/0.3), settled 3814--5113~s, 13 cycles (row \texttt{p100} of
 \path{intervals_production.csv}); settling passed on re-analysis (one-cycle windows agree within
 $\max(3\sigma,\text{floor})$; the schedule's first test used only the fit uncertainty and flagged
 it unsettled); sensors passed ($B\ge0.54\degC$, SNR $>40$).
 \item \textbf{Data and code.} Raw data:
-\href{https://github.com/tyin-source/__Lab_Module_8__/tree/\shortcommit/data/module_08}{\path{data/module_08/}}.
+\href{https://github.com/tyin-source/Lab_Module_8/tree/\shortcommit/data/module_08}{\path{data/module_08/}}.
 Intervals: Q1 \path{intervals_control.csv}; Q2--Q3 \path{intervals_production.csv}
 (rows \texttt{p100}--\texttt{p500}); Q4 \path{intervals_production.csv}, row \texttt{p300}
 (\path{angstrom_20261117-161210.csv}, step 23, 2108--3907~s). All results come from commit
@@ -283,10 +283,10 @@ $\tau$ (s) & Cycles & $q$ (m$^{-1}$) & $q'$ (m$^{-1}$) & $\kappa$ ($10^{-5}$ m$^
 \end{table*}
 
 \paragraph*{Fit outputs and algebra.}
-\href{https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/data/module_08/analysis/angstrom_production.csv}{\path{angstrom_production.csv}} (per
-period), \href{https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/data/module_08/analysis/angstrom_production_sensors.csv}{\path{_sensors.csv}} (per
+\href{https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/data/module_08/analysis/angstrom_production.csv}{\path{angstrom_production.csv}} (per
+period), \href{https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/data/module_08/analysis/angstrom_production_sensors.csv}{\path{_sensors.csv}} (per
 sensor, with tip corrections), team notes \S\S7, 9, 10~\cite{notes} (derivation, checks, tables),
-and \href{https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/python/analysis/module_08_angstrom_fit.py}{\path{module_08_angstrom_fit.py}}.
+and \href{https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/python/analysis/module_08_angstrom_fit.py}{\path{module_08_angstrom_fit.py}}.
 
 \paragraph*{Departing period.}
 100~s departs most, in $\nu$ (3.2 against 1.9, $0.8\sigma$), because $q\approx q'$ there;

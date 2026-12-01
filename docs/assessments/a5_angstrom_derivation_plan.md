@@ -2,15 +2,15 @@
 
 Phys 39, Module 8. *Name:* Tianren Yin · *Team:* TEC 10 · *Date:* 30 Nov 2026
 
-Repository: <https://github.com/tyin-source/__Lab_Module_8__> — all numbers and figures from
-commit [`4c74a25`](https://github.com/tyin-source/__Lab_Module_8__/tree/4c74a25).
+Repository: <https://github.com/tyin-source/Lab_Module_8> — all numbers and figures from
+commit [`0a1c1be`](https://github.com/tyin-source/Lab_Module_8/tree/0a1c1be).
 
 ---
 
 ## Part 1 — Data availability, evidence record, and code provenance
 
 1. **S18 record.** The team evidence table is at
-   [`docs/module_notes/module_08_angstrom.md` §4](https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/docs/module_notes/module_08_angstrom.md#4-s18-evidence-table);
+   [`docs/module_notes/module_08_angstrom.md` §4](https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/docs/module_notes/module_08_angstrom.md#4-s18-evidence-table);
    it has one row per step S18.1–S18.10. Example row:
 
    | Step | Run file | Settled interval | Checks passed |
@@ -18,14 +18,14 @@ commit [`4c74a25`](https://github.com/tyin-source/__Lab_Module_8__/tree/4c74a25)
    | S18.9 | `angstrom_20261117-132324.csv`, step 22 (100 s pilot, PI Kp 30, Ki 0.3) | 3814–5113 s, 13 cycles (row `p100` of `intervals_production.csv`) | **Settling** (on re-analysis): consecutive one-cycle windows agree in mean, amplitude, and phase within max(3σ, floor); settled 3500 s after start; ≥ 5 cycles required. The schedule's first test used only the fit uncertainty and flagged the step unsettled (departure recorded in the table). **Sensors:** all five measurable (B ≥ 0.54 °C, SNR > 40) |
 
 2. **Data and code.** Raw data are in
-   [`data/module_08/`](https://github.com/tyin-source/__Lab_Module_8__/tree/4c74a25/data/module_08).
+   [`data/module_08/`](https://github.com/tyin-source/Lab_Module_8/tree/0a1c1be/data/module_08).
    The intervals file used by each question is:
    - Q1: `intervals_control.csv`;
    - Q2–Q3: `intervals_production.csv` (rows `p100`–`p500`);
    - Q4: `intervals_production.csv`, row `p300` (`angstrom_20261117-161210.csv`, step 23, 2108–3907 s).
 
    All results were produced by code at commit
-   [**4c74a25**](https://github.com/tyin-source/__Lab_Module_8__/tree/4c74a25);
+   [**0a1c1be**](https://github.com/tyin-source/Lab_Module_8/tree/0a1c1be);
    reproduction commands are in the README.
 
 3. **Figure sources.** Each figure caption names the run file and the time interval used.
@@ -266,12 +266,12 @@ With the course $\rho=2700\ \mathrm{kg/m^3}$ and $c=896\ \mathrm{J/(kg\,K)}$, th
 Both are examined in Module 8, Part II.
 
 **Fit outputs and algebra.**
-- Per-interval results: [`angstrom_production.csv`](https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/data/module_08/analysis/angstrom_production.csv).
+- Per-interval results: [`angstrom_production.csv`](https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/data/module_08/analysis/angstrom_production.csv).
 - Per-sensor fits and finite-tip corrections:
-  [`angstrom_production_sensors.csv`](https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/data/module_08/analysis/angstrom_production_sensors.csv).
+  [`angstrom_production_sensors.csv`](https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/data/module_08/analysis/angstrom_production_sensors.csv).
 - Derivation and Checks 1–4, mean-profile and finite-length tables, five-period results:
-  [team notes](https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/docs/module_notes/module_08_angstrom.md) §§7, 9, 10.
-- Fitting code: [`module_08_angstrom_fit.py`](https://github.com/tyin-source/__Lab_Module_8__/blob/4c74a25/python/analysis/module_08_angstrom_fit.py).
+  [team notes](https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/docs/module_notes/module_08_angstrom.md) §§7, 9, 10.
+- Fitting code: [`module_08_angstrom_fit.py`](https://github.com/tyin-source/Lab_Module_8/blob/0a1c1be/python/analysis/module_08_angstrom_fit.py).
 
 **Departing period.** $100\ \mathrm{s}$ departs most, in $\nu$ ($3.2$ against $1.9$,
 $0.8\sigma$), because $q\approx q'$ there; $\kappa$ agrees at every period.
@@ -409,7 +409,7 @@ alloy and temper: a matching excess would point to the method, none to this rod'
 
 ## Git checkpoint and AI use
 
-Built from commit `4c74a25`; text in `docs/assessments/a5_angstrom_derivation_plan.md`, source
+Built from commit `0a1c1be`; text in `docs/assessments/a5_angstrom_derivation_plan.md`, source
 in `docs/assessments/a5_latex/A5_Yin.tex`. I conducted the S18 and production measurements, selected the sensor holes (1, 3, 5, 6, 7), and provided the hole and thermistor sizes used for the position uncertainty. I chose where the control loop is closed as the Q4 discrepancy and the finite tip as the main Q3 limitation, and decided which figures and panels to keep. I checked the final numbers against the analysis outputs. Claude Code (an AI coding assistant) wrote the
 sketch, GUI, analysis, and simulation code and the figures, organized the team notes, and
 revised my drafts into this text.

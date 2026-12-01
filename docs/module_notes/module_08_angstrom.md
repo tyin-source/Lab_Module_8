@@ -31,7 +31,7 @@ and run log. A5 links to this file; it is not rewritten for A5.
 | Production periods | 100, 200, 300, 400, 500 s, ≥ 5 settled cycles, ≥ 3 rod sensors measurable | Stage 5 |
 | S18.3 raw PWM | $u=u_a+u_b\sin(\omega t)$, $u_a$ = 0, start $u_b$ = 50 at 300 s, then 200 and 100 s with the same $u_b$ | S18.3 |
 | S18.3 simulation | one-lump model, room and initial 22 °C, $\tau_\mathrm{th}$ = 80 s, $\chi_h$ = 0.46 °C/PWM, two values of $\chi_c$ per period | S18.3 |
-| S18.4 positive-only | 100 s, same $u_b$, $u_a$ chosen for a mean near 40 °C with $0<u_a-u_b$ and $u_a+u_b\le255$ | S18.4 |
+| S18.4 positive-only | 100 s, same $u_b$, $u_a$ chosen for a mean near 40 °C with $0\lt u_a-u_b$ and $u_a+u_b\le255$ | S18.4 |
 | Feedforward | $u_a=(T_a-T_\mathrm{room})/\chi_h$, $u_b=T_b/\chi_h$; stays on the heating branch for 40 ± 16 °C | S18.5 |
 | Common time fit | $T_i(t)=a_i+B_i\cos(\omega t+\phi_i)$; unwrapped $\phi$ vs $x$ has slope $-q'$; lag = $\phi_\mathrm{ref}-\phi_\mathrm{resp}$ | Common time fit |
 | Pilot targets | farthest retained sensor $B_\mathrm{far}\approx B_1/e$; unwrapped lag T1 → farthest 0.5–2 rad | Stage 4 |
@@ -233,21 +233,21 @@ Rod equation for $\theta=T-T_\infty$: $\partial_t\theta=\kappa\,\partial_x^2\the
 with $x=0$ at T1 (the measured boundary) and the insulated tip at $x=L$ = 26.90 cm.
 Boundary conditions $T(0,t)=T_a+T_b\cos\omega t$ and $\partial_xT(L,t)=0$.
 
-**Mean.** $\bar\theta''-m^2\bar\theta=0$, $m^2=\nu/\kappa$,
-$\bar\theta(0)=T_a-T_\infty$, $\bar\theta'(L)=0$. The general solution
-$A\cosh[m(L-x)]+B\sinh[m(L-x)]$ has slope $-m\{A\sinh[m(L-x)]+B\cosh[m(L-x)]\}$, which is
+**Mean.** $\bar{\theta}^{\prime\prime}-m^2\bar{\theta}=0$, $m^2=\nu/\kappa$,
+$\bar{\theta}(0)=T_a-T_\infty$, $\bar{\theta}^{\prime}(L)=0$. The general solution
+$A\cosh[m(L-x)]+B\sinh[m(L-x)]$ has slope $-m\lbrace A\sinh[m(L-x)]+B\cosh[m(L-x)]\rbrace$, which is
 $-mB$ at $x=L$, so $B=0$; then $A\cosh(mL)=T_a-T_\infty$.
 
-**Oscillation.** $\tilde\theta=F(x)e^{i\omega t}$ gives $i\omega F=\kappa F''-\nu F$, so
-$F''=s^2F$ with $s^2=(\nu+i\omega)/\kappa$. Writing $s=q+iq'$ gives
+**Oscillation.** $\tilde\theta=F(x)e^{i\omega t}$ gives $i\omega F=\kappa F^{\prime\prime}-\nu F$, so
+$F^{\prime\prime}=s^2F$ with $s^2=(\nu+i\omega)/\kappa$. Writing $s=q+iq'$ gives
 $q^2-q'^2=\nu/\kappa$ and $2qq'=\omega/\kappa$. The same steps with $F(0)=T_b$ and
-$F'(L)=0$ give $F=T_b\cosh[s(L-x)]/\cosh(sL)$. Hence
+$F^{\prime}(L)=0$ give $F=T_b\cosh[s(L-x)]/\cosh(sL)$. Hence
 
 $$T(x,t)=T_\infty+(T_a-T_\infty)\frac{\cosh[m(L-x)]}{\cosh(mL)}
-+\mathrm{Re}\left\{T_b\frac{\cosh[s(L-x)]}{\cosh(sL)}e^{i\omega t}\right\}.$$
++\mathrm{Re}\left\lbrace T_b\frac{\cosh[s(L-x)]}{\cosh(sL)}e^{i\omega t}\right\rbrace.$$
 
 **Check 1 ($x=0$).** Both ratios equal $\cosh(mL)/\cosh(mL)=1$ and
-$\cosh(sL)/\cosh(sL)=1$. So $T(0,t)=T_\infty+(T_a-T_\infty)+\mathrm{Re}\{T_be^{i\omega t}\}
+$\cosh(sL)/\cosh(sL)=1$. So $T(0,t)=T_\infty+(T_a-T_\infty)+\mathrm{Re}\lbrace T_be^{i\omega t}\rbrace
 =T_a+T_b\cos\omega t$. ✓
 
 **Check 2 (slope at $x=L$).** $\partial_x\cosh[m(L-x)]=-m\sinh[m(L-x)]$ and
@@ -1003,9 +1003,11 @@ data.
 
 ### 10.3 The four A5 figure groups
 
+Composed by `tools/make_a5_figures.py` into `docs/figures/module_08/a5/a5_fig{1..4}_*.png`.
+
 | Group (A5 question) | Figures | Run and interval |
 | --- | --- | --- |
-| 1. Boundary control (Q1) | `control_s18_3_7_comparison.png`, `control_s18_7_pi{100_t2,200_sel,300_sel}.png`, `sim_control_p_pi100.png`, `course_sim_s19_p_pi100.png` | `intervals_control.csv` rows; course and our simulations (8.3, 8.5) |
+| 1. Boundary control (Q1) | `control_s18_3_7_comparison_groups.png`, `sim_control_p_pi100.png`, `course_sim_s19_p_pi100.png` (per-run traces: `control_s18_7_pi{100_t2,200_sel,300_sel}.png`) | `intervals_control.csv` rows; course and our simulations (8.3, 8.5) |
 | 2. Characteristic lengths (Q2) | `angstrom_production_lengths.png` (+ `angstrom_production_p300_theory_matched.png`, panel 1) | five production intervals, `intervals_production.csv` |
 | 3. Spatial fits (Q3) | `angstrom_production_spatial.png`, `angstrom_production_frequency.png` | same |
 | 4. Integrated comparison (Q4) | `angstrom_production_p300_theory_matched.png`, `sim_rod_p300_independent.png`, `course_sim_p300_comparison.png` | p300: `angstrom_20261117-161210`, step 23, 2108–3907 s |

@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 .idea/
 fw_test
+docs/figures/module_08/course_replica/
+docs/figures/module_08/course_ui/
