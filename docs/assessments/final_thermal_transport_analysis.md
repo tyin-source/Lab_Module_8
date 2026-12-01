@@ -3,8 +3,8 @@
 Tianren Yin · Team TEC 10 · Phys 39 F1 final write-up · *Date:* 2 Dec 2026
 
 Repository: <https://github.com/tyin-source/Lab_Module_8>. Every number, table, and figure below
-comes from the frozen commit [`4736100`](https://github.com/tyin-source/Lab_Module_8/tree/4736100d92d505e557c65bd21268e4b7cb837c49)
-(full hash `4736100d92d505e557c65bd21268e4b7cb837c49`). Section 9 lists the commands that reproduce them.
+comes from the frozen commit [`0e85096`](https://github.com/tyin-source/Lab_Module_8/tree/0e8509606ef3ea28531dd3aefff344abd9af24ef)
+(full hash `0e8509606ef3ea28531dd3aefff344abd9af24ef`). Section 9 lists the commands that reproduce them.
 
 ---
 
@@ -335,7 +335,7 @@ indicates O, the measurement is confirmed.
 
 ## 9. Reproducibility
 
-The frozen commit `4736100` reproduces every number above from the raw files in
+The frozen commit `0e85096` reproduces every number above from the raw files in
 `data/module_08/` (no hand-edited values). From a fresh clone:
 
 ```bash

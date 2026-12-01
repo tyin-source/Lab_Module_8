@@ -21,7 +21,7 @@ heat loss ($\nu$). This repository extends the Module 7 rod instrument
 | `python/analysis/module_08_control_fit.py` | S18.3–S18.8: TEC and T1 fits against the PWM or setpoint; lag, residual amplitude, amplitude ratio, mean and RMS tracking error, saturation; effective $\tau$ and $\chi$ with the rod mounted |
 | `python/analysis/module_08_angstrom_fit.py` | S18.9–S18.10 and Stage 6: settling, per-sensor fits, $q$, $q'$, $\kappa$, $\nu$, model checks, mean profile, theory overlay, frequency consistency, characteristic-length plot |
 | `python/analysis/module_08_final_analysis.py` | Part II (C6/F1): Monte Carlo propagation (positions common to all periods, $L$, $d$, $\rho$, $c$, fit uncertainties) to $\kappa$, $\nu$, $k$, $h$; error budget; stationary vs periodic, $mL$, finite-length and transverse-Biot checks with the final parameters |
-| `docs/assessments/final_thermal_transport_analysis.md` | Final thermal-transport analysis (C6/F1 write-up); PDF built by `tools/make_final_pdf.py`; slides in `docs/assessments/f1_slides/` |
+| `docs/assessments/final_thermal_transport_analysis.md` | Final thermal-transport analysis (C6/F1 write-up); PDF built by `tools/make_final_pdf.py`; slides in `docs/assessments/f1_slides/`; Moodle copies `docs/assessments/F1_Yin_writeup.pdf`, `F1_Yin_slides.pdf`; rehearsal notes `f1_slides/F1_rehearsal_notes.md` |
 | `python/analysis/module_08_analysis_selftest.py` | Runs both analysis scripts on synthetic data with known parameters |
 | `data/module_08/intervals_*.csv` | The analysis intervals (file, step, times) behind each result and figure |
 | `data/module_08/` | Raw runs; the record format is in its README |
