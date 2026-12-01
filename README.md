@@ -96,6 +96,7 @@ python tools/make_a5_pdf.py         # A5 markdown source -> docs/assessments/a5_
 (cd docs/assessments/a5_latex && pdflatex A5_Yin.tex && pdflatex A5_Yin.tex)   # submitted A5 (REVTeX)
 python python/analysis/module_08_final_analysis.py   # Part II: k, h, Monte Carlo uncertainty, checks (~75 s, seed 39)
 python tools/make_final_figures.py    # F1 figures: instrument chain, production record
+python tools/make_f1_slide_figures.py # F1 slide figures: control comparison and five-period fits, re-plotted large
 python tools/make_final_pdf.py       # F1 write-up PDF from docs/assessments/final_thermal_transport_analysis.md
 (cd docs/assessments/f1_slides && xelatex F1_slides.tex && xelatex F1_slides.tex)   # F1 slides
 python tools/make_a5_pdf.py         # A5 LaTeX + PDF from docs/assessments/a5_angstrom_derivation_plan.md (pandoc + XeLaTeX)

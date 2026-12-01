@@ -18,7 +18,7 @@
 
 \title{Heat conduction in an aluminum rod, measured with a thermal wave}
 \subtitle{Phys 39 Module 8 final: conductivity $k$ and side loss $h$}
-\author{Team TEC 10: Tianren Yin, PARTNER\_NAME}
+\author{Tianren Yin (Team TEC 10)}
 \date{2 December 2026 \quad\textbullet\quad frozen commit \texttt{\shortcommit}}
 
 \begin{document}
@@ -65,22 +65,12 @@
 
 % ---------------------------------------------------------------- 3
 \begin{frame}{1. Control: why high-gain PI, and why the boundary is T1}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\textwidth]{control_s18_3_7_comparison_groups.png}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \small
-      \begin{itemize}
-        \item Raw PWM: no temperature target; distorted (heating $\approx2.8\times$ cooling)
-        \item Feedforward: ratio 0.20, lag 77°; P: $-5$ °C offset
-        \item PI ($K_p$ 30, $K_i$ 0.3): ratio 0.94--0.96, lag 7--15°, mean error $\le0.08$ °C at 100--300 s, same gains at every period
-      \end{itemize}
-      \begin{alertblock}{Boundary condition}
-        The rod equation needs $T(0,t)$: we use the \textbf{measured T1}. It has 0.47 of the TEC amplitude (contact), so control imperfections drop out.
-      \end{alertblock}
-    \end{column}
-  \end{columns}
+  \centering
+  \includegraphics[width=0.90\textwidth]{final/f1_slide_control.png}\\[-0.1em]
+  \raggedright\small
+  Feedforward (open loop): ratio 0.20, lag 77°, mean $-2.9$ °C. P: $-5$ °C droop. Low-gain PI: mean fixed, ratio still 0.5
+  $\Rightarrow$ raise the loop gain; same gains at every period.\\[0.2em]
+  \alert{Boundary for the analysis = measured T1} (0.47 of the TEC amplitude, contact lag): control imperfections drop out.
 \end{frame}
 
 % ---------------------------------------------------------------- 4
@@ -138,31 +128,22 @@
 
 % ---------------------------------------------------------------- 7
 \begin{frame}{3. All five periods: one diffusivity}
-  \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\textwidth]{a5/a5_fig3_spatial_fits.png}
-    \end{column}
-    \begin{column}{0.42\textwidth}
-      \scriptsize
-      \begin{tabular}{@{}rrrr@{}}
-        \toprule
-        $\tau$ (s) & $q$ (m$^{-1}$) & $q'$ (m$^{-1}$) & $\kappa$ ($10^{-5}$) \\
-        \midrule
-        100 & 20.93 & 19.88 & 7.55\\
-        200 & 14.86 & 13.94 & 7.58\\
-        300 & 12.29 & 11.32 & 7.53\\
-        400 & 10.80 & 9.61 & 7.57\\
-        500 & 9.82 & 8.40 & 7.61\\
-        \bottomrule
-      \end{tabular}\\[0.5em]
-      \small
-      \begin{itemize}
-        \item $\kappa$ independent of period ($\chi^2=2.5$, 4 dof)
-        \item $q-q'$ grows with period: loss matters more for slow waves
-        \item $\nu$ higher at 100--200 s ($\chi^2=18$): counted in the uncertainty
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \centering
+  \includegraphics[width=0.88\textwidth]{final/f1_slide_spatial_fits.png}\\[0.1em]
+  \footnotesize
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    period $\tau$ (s) & 100 & 200 & 300 & 400 & 500\\
+    \midrule
+    $q$ (m$^{-1}$) & 20.93 & 14.86 & 12.29 & 10.80 & 9.82\\
+    $q'$ (m$^{-1}$) & 19.88 & 13.94 & 11.32 & 9.61 & 8.40\\
+    \bottomrule
+  \end{tabular}\hfill
+  \begin{minipage}[b]{0.42\textwidth}\raggedright
+    $\kappa$ same at every period ($\chi^2=2.5$, 4 dof).\\
+    $q-q'$ grows with period: side loss matters more for slow waves.
+    Curves from 200 s: finite (insulated-tip) rod.
+  \end{minipage}
 \end{frame}
 
 % ---------------------------------------------------------------- 8
@@ -201,11 +182,11 @@
 % ---------------------------------------------------------------- 9
 \begin{frame}{5. Does the model reproduce the rod? (300 s)}
   \centering
-  \includegraphics[width=0.92\textwidth]{a5/a5_fig4_integrated_comparison.png}\\
-  \small
-  (a) Analytical $T(x,t)$ from measured T1: T3--T5 within 1\,\% and 0.4°, residuals $\le0.06$ °C RMS, no structure at $\omega$.
-  (b) Numerical model with $\kappa,\nu$ from the \emph{other four} periods: within 1.3\,\% and 0.2°.
-  (c) Course simulator agrees after normalizing to T1 (it closes the loop on the rod end).
+  \includegraphics[width=0.86\textwidth]{a5/a5_fig4_integrated_comparison.png}\\[-0.1em]
+  \raggedright\footnotesize
+  (a) Heat equation driven by the measured T1: T3--T5 within 1\,\% and 0.4°; residuals $\le0.06$ °C RMS, no structure at $\omega$.
+  (b) Numerical model with $\kappa,\nu$ from the \emph{other four} periods only: within 1.3\,\% and 0.2°.
+  (c) Course simulator: same $B/B_1$ within 0.011 once normalized to T1.
 \end{frame}
 
 % ---------------------------------------------------------------- 10

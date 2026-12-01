@@ -1,6 +1,6 @@
 # Thermal Conductivity and Side Loss of a 6061 Aluminum Rod from the Angstrom Method (Phys 39 Module 8, Part II)
 
-*Team:* TEC 10, Tianren Yin and PARTNER_NAME · *Date:* 2 Dec 2026
+Tianren Yin · Team TEC 10 · Phys 39 F1 final write-up · *Date:* 2 Dec 2026
 
 Repository: <https://github.com/tyin-source/Lab_Module_8>. Every number, table, and figure below
 comes from the frozen commit [`4736100`](https://github.com/tyin-source/Lab_Module_8/tree/4736100d92d505e557c65bd21268e4b7cb837c49)
@@ -346,6 +346,7 @@ python python/analysis/module_08_angstrom_fit.py \
 python python/analysis/module_08_final_analysis.py
 python python/analysis/module_08_simulation.py rod p300 --independent
 python tools/make_final_figures.py
+python tools/make_f1_slide_figures.py
 python tools/make_a5_figures.py
 python tools/make_final_pdf.py
 ```
@@ -373,6 +374,6 @@ derivation and checks: §7, §9; five-period results: §10.
 ## AI use
 
 Claude Code (an AI coding assistant) wrote the Arduino sketch extensions, the GUI, the analysis,
-Monte Carlo, and simulation code, and the figures, and drafted this write-up from our notes and
-results. The team ran the experiments, chose the analysis decisions recorded in the notes, and
+Monte Carlo, and simulation code, and the figures, and drafted this write-up from my notes and
+results. I ran the experiments, chose the analysis decisions recorded in the notes, and
 checked the results against the analysis outputs.
